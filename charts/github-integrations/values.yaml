@@ -36,7 +36,7 @@ demo:
 image:
   repository: dadrus/heimdall
   pullPolicy: IfNotPresent
-  tag: ""
+  tag: "@sha256:43b55d116c0ba3dcb98530101ce073ac9ff6d7185706598595a081e405316413"
   pullSecrets: [ ]
 
 nameOverride: ""
