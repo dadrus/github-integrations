@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.60.2-alpha](https://github.com/dadrus/github-integrations/compare/v0.60.1-alpha...v0.60.2-alpha) (2026-12-27)
+
+
+### Bug Fixes
+
+* Badges with versions ([#575](https://github.com/dadrus/github-integrations/issues/575)) ([82989b6](https://github.com/dadrus/github-integrations/commit/82989b681d559f184b270077a2444174e54ce9d2))
+
 ## [0.60.1-alpha](https://github.com/dadrus/github-integrations/compare/v0.60.0-alpha...v0.60.1-alpha) (2026-12-27)
 
 
