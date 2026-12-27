@@ -188,6 +188,7 @@ jobs:
   attest:
     name: Generate Provenance
     needs: build-and-publish
+    if: ${{ !cancelled() && needs.build-and-publish.result == 'success' }}
     permissions:
       actions: read
       contents: read
@@ -206,6 +207,7 @@ jobs:
   publish-provenance:
     name: Publish Provenance
     needs: [build-and-publish, attest]
+    if: ${{ !cancelled() && needs.build-and-publish.result == 'success' && needs.attest.result == 'success' }}
     runs-on: ubuntu-26.04
     permissions:
       contents: read
