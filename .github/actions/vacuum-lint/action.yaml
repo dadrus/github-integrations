@@ -28,7 +28,7 @@ inputs:
   filter_mode:
     description: Reviewdog filter mode
     required: false
-    default: added
+    default: nofilter
   fail_severity:
     description: Minimum Vacuum severity that fails linting
     required: false
@@ -95,4 +95,4 @@ runs:
         FAIL_SEVERITY: ${{ inputs.fail_severity }}
       run: |
         set -euo pipefail
-        vacuum lint "$SPECIFICATION" --ruleset "$RULESET" --no-update-check --fail-severity "$FAIL_SEVERITY" --min-score 0
+        vacuum lint "$SPECIFICATION" --ruleset "$RULESET" --no-update-check --fail-severity "$FAIL_SEVERITY" --min-score 0 --details
