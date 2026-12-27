@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.60.1-alpha](https://github.com/dadrus/github-integrations/compare/v0.60.0-alpha...v0.60.1-alpha) (2026-12-27)
+
+
+### Bug Fixes
+
+* Release Workflow ([#573](https://github.com/dadrus/github-integrations/issues/573)) ([c4aaa5e](https://github.com/dadrus/github-integrations/commit/c4aaa5e23dbe708a040e579b017a158c959c6a6d))
+
 ## [0.60.0-alpha](https://github.com/dadrus/github-integrations/compare/v0.59.0-alpha...v0.60.0-alpha) (2026-12-27)
 
 
