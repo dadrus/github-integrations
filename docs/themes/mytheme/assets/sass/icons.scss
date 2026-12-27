@@ -1,0 +1,55 @@
+// Theme-owned icons. Names used in content stay stable across icon libraries.
+// SVG assets are local, relative to the generated stylesheet, and inherit text color.
+@mixin icon-source($name) {
+  --theme-icon-image: url("icons/#{$name}.svg");
+}
+
+@mixin icon-mask {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  flex-shrink: 0;
+  vertical-align: -.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--theme-icon-image, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  mask: var(--theme-icon-image, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.theme-icon {
+  @include icon-mask;
+}
+
+@each $name, $asset in (
+  activity: activity,
+  arrow-right: arrow-right,
+  braces: braces,
+  check: check,
+  chevron-down: chevron-down,
+  chevron-left: chevron-left,
+  chevron-right: chevron-right,
+  database: database,
+  discord: discord,
+  display: monitor,
+  ellipsis: ellipsis,
+  file-earmark-check: file-check,
+  github: github,
+  layers: layers,
+  menu: menu,
+  moon: moon,
+  pause: pause,
+  people: users,
+  person-check: user-check,
+  play: play,
+  search: search,
+  shield-check: shield-check,
+  sliders: sliders-horizontal,
+  sun: sun,
+  sun-moon: sun-moon,
+  tag: tag,
+  toc: text-align-start
+) {
+  .theme-icon[data-icon="#{$name}"] {
+    @include icon-source($asset);
+  }
+}

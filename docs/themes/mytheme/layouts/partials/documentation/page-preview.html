@@ -1,0 +1,18 @@
+{{- $page := .page -}}
+{{- $description := partial "documentation/plain-description.html" $page -}}
+{{- $logo := false -}}
+{{- with $page.Params.overview_logo -}}
+  {{- $logo = resources.Get . -}}
+  {{- if not $logo -}}
+    {{- errorf "Overview logo %q on %s must refer to a local asset" . $page.Path -}}
+  {{- end -}}
+{{- end -}}
+{{- $heading := cond (eq (default 2 .headingLevel) 3) "h3" "h2" -}}
+<a class="overview-card" href="{{ $page.RelPermalink }}">
+  {{- printf "<%s class=\"grid-entry-title\">" $heading | safeHTML -}}
+    {{- with $logo }}<img class="overview-card__logo" src="{{ .RelPermalink }}" alt="" width="24" height="24">{{ end -}}
+    <span>{{ $page.Title }}</span>
+  {{- printf "</%s>" $heading | safeHTML -}}
+  {{ with $description }}<p>{{ . }}</p>{{ end }}
+  <span class="theme-icon overview-card__arrow" data-icon="arrow-right" aria-hidden="true"></span>
+</a>

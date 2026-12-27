@@ -1,0 +1,41 @@
+name: Fuzz
+
+on:
+  push:
+    branches: [main, release]
+    paths:
+      - '**/*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/fuzz.yaml'
+      - '.github/workflows/_fuzz.yaml'
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: Fuzzing duration per target
+        default: 2m
+        type: string
+
+permissions: {}
+
+jobs:
+  fuzz:
+    if: github.ref_type == 'branch'
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(github.event_name == 'schedule' && '["main","release"]' || format('[{0}]', toJSON(github.ref_name))) }}
+    name: Fuzz ${{ matrix.branch }}
+    uses: ./.github/workflows/_fuzz.yaml
+    with:
+      branch: ${{ matrix.branch }}
+      ref: ${{ github.event_name == 'schedule' && matrix.branch != github.ref_name && format('refs/heads/{0}', matrix.branch) || github.sha }}
+      fuzztime: ${{ github.event_name == 'schedule' && (vars.FUZZ_NIGHTLY_TIME || '2m') || github.event_name == 'workflow_dispatch' && inputs.fuzztime || '15s' }}
+    secrets:
+      FUZZ_CORPUS_KEY: ${{ secrets.FUZZ_CORPUS_KEY }}

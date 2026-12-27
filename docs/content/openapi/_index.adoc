@@ -1,0 +1,10 @@
+---
+title: "API Reference"
+weight: 200
+description: Sample HTTP operations used to exercise OpenAPI rendering.
+intro: Sample HTTP operations used to exercise OpenAPI rendering.
+menu:
+  openapi:
+    identifier: api_reference
+    weight: 1
+---

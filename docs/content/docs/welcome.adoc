@@ -29,3 +29,29 @@ WARNING: This is a warning note. http://foo.bar[Link] `inline code`
 Regular Text
 
 Small change for test purpose
+
+== Publication parameters
+
+The following values come from the documentation build configuration. Compare the development documentation to a newly published release.
+
+[cols="1,2"]
+|===
+|Documentation version |{{< param version >}}
+|Release tag |{{< param release_tag >}}
+|Container image tag |{{< param image_tag >}}
+|Helm chart version |{{< param chart_version >}}
+|Source ref |{{< param source_ref >}}
+|Go version |{{< param go_version >}}
+|===
+
+[source,bash]
+----
+git clone --branch {{< param source_ref >}} https://github.com/dadrus/github-integrations.git
+docker pull ghcr.io/dadrus/github-integrations:{{< param image_tag >}}
+gh release download "{{< param release_tag >}}" --repo dadrus/github-integrations
+helm pull oci://ghcr.io/dadrus/github-integrations/chart/github-integrations --version "{{< param chart_version >}}"
+----
+
+In the development documentation, the release and chart version placeholders are intentional. The actual versions are set by the release workflow.
+
+See the link:{{< relref "/openapi/" >}}[API reference] to inspect the generated specification version.

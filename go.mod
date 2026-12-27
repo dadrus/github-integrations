@@ -1,5 +1,5 @@
 module github.com/dadrus/github-integrations
 
-go 1.26.1
+go 1.27.5
 
-require github.com/goccy/go-json v0.10.6
+require github.com/goccy/go-json v0.12.0

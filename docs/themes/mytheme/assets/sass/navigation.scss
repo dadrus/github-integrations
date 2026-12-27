@@ -1,0 +1,530 @@
+// Header, native navigation, sticky sidebars and document navigation.
+// Share the navigation row heights with sidebar and fragment offsets.
+:root {
+  --site-header-height: 3.75rem;
+  --docs-toc-bar-height: 0px;
+
+  @include media-breakpoint-up(md) {
+    // The expanded header uses smaller navigation controls.
+    --site-header-height: 3.5rem;
+  }
+}
+
+// One opaque surface and a soft edge wherever navigation meets page content.
+.site-header,
+.navigation-panel {
+  background-color: var(--theme-surface);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: $space-4;
+    border-top: $shape-border-width solid var(--theme-border);
+    background: linear-gradient(to bottom, var(--theme-surface), transparent);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    &::after {
+      background: none;
+    }
+  }
+}
+
+// Move the fade to the open panel, not between navigation rows.
+@include media-breakpoint-down(lg) {
+  .site-header:has(> .docs-toc-mobile[open])::after {
+    display: none;
+  }
+}
+
+@include media-breakpoint-down(md) {
+  html:not(.navigation-enhanced) .site-header:has(.native-navigation[open])::after {
+    display: none;
+  }
+}
+
+// Use the same navigation colors across the landing page and documentation.
+.site-header {
+  font-size: $type-size-sm;
+  line-height: $type-leading-navigation;
+
+  .brand-mark {
+    display: inline-block;
+    width: 1.04em;
+    height: 1.3em;
+    vertical-align: -.25em;
+    margin-inline-end: .42rem;
+  }
+
+  > .navbar {
+    height: var(--site-header-height);
+    padding-block: 0;
+    --bs-navbar-brand-font-size: #{$type-size-xl};
+    --bs-navbar-color: var(--theme-text-emphasis);
+    --bs-navbar-hover-color: var(--theme-accent);
+    --bs-navbar-active-color: var(--bs-navbar-color);
+    --bs-navbar-brand-color: var(--theme-text-emphasis);
+    --bs-navbar-brand-hover-color: var(--theme-accent);
+  }
+
+  @include media-breakpoint-down(md) {
+    --mobile-nav-control-width: 2.75rem;
+
+    // Align the icons, not the edges of their larger touch targets, with the content.
+    .navbar > .site-container,
+    .docs-toc-toggle {
+      padding-inline: calc(#{$space-4} - (var(--mobile-nav-control-width) - #{$type-size-xl}) / 2);
+    }
+
+    .navbar-toggler,
+    .search-control {
+      width: var(--mobile-nav-control-width);
+      min-height: var(--mobile-nav-control-width);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+
+  // One optical size for all primary navigation icons.
+  .navbar-toggler > .theme-icon,
+  .search-control > .theme-icon,
+  .social-link > .theme-icon {
+    font-size: $type-size-xl;
+  }
+
+  @include media-breakpoint-down(md) {
+    .social-link > .theme-icon {
+      font-size: $type-size-base;
+    }
+  }
+
+  // The tag fills more of its view box than the other navigation icons.
+  doc-version-select > .btn > .theme-icon {
+    font-size: $type-size-base;
+  }
+
+  .nav-link.active {
+    font-weight: $type-weight-semibold;
+  }
+
+  .dropdown-toggle::after {
+    border: 0;
+    @include icon-source("chevron-down");
+    @include icon-mask;
+  }
+
+  .btn-close {
+    color: var(--theme-text-emphasis);
+    background-image: none;
+    filter: none;
+
+    &::before {
+      content: "";
+      @include icon-source("x");
+      @include icon-mask;
+      display: block;
+    }
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-font-size: #{$type-size-sm};
+  }
+
+  .btn-link {
+    --bs-btn-font-size: #{$type-size-sm};
+    --bs-btn-color: var(--bs-navbar-color);
+    --bs-btn-hover-color: var(--bs-navbar-hover-color);
+    --bs-btn-active-color: var(--bs-navbar-active-color);
+  }
+}
+
+@include media-breakpoint-up(md) {
+  // Icon-only buttons and links share the same center and hit area.
+  .site-header {
+    --nav-icon-control-size: #{$space-8};
+
+    @include media-breakpoint-up(lg) {
+      --nav-icon-control-size: #{$space-10};
+    }
+
+    .theme-switcher > .btn,
+    .social-link:has(> .theme-icon) {
+      inline-size: var(--nav-icon-control-size);
+      block-size: var(--nav-icon-control-size);
+      padding: 0;
+      justify-content: center;
+    }
+  }
+
+  // Reserve room for a normal release number without moving the other controls.
+  .version-value {
+    min-inline-size: 8ch;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+}
+
+// Keep the full set of navigation controls comfortable on tablets.
+@include media-breakpoint-between(md, lg) {
+  .site-header > .navbar {
+    --bs-navbar-nav-link-padding-x: #{$space-1};
+  }
+
+  .site-header .btn-link {
+    --bs-btn-padding-x: #{$space-2};
+  }
+}
+
+// Match the mobile main menu’s rhythm to the documentation links.
+@include media-breakpoint-down(md) {
+  .main-menu-panel {
+    --bs-offcanvas-width: min(20rem, calc(100vw - 2rem));
+
+    .offcanvas-title {
+      color: var(--theme-text-emphasis);
+      font-size: $type-size-base;
+      font-weight: $type-weight-semibold;
+    }
+
+    .offcanvas-body {
+      padding-top: 0;
+    }
+
+    .navbar-nav :is(.nav-link, .btn-link) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: $space-1 0;
+      border: 0;
+      font-size: $type-size-sm;
+      line-height: $type-leading-navigation;
+      text-align: start;
+    }
+
+    .dropdown-menu {
+      width: 100%;
+    }
+
+    .theme-switcher > .btn .theme-icon {
+      font-size: $type-size-base;
+    }
+
+    hr {
+      margin-block: $space-2;
+      color: var(--theme-border-control);
+    }
+  }
+}
+
+// A single switch lives in the shared desktop/mobile main menu.
+.theme-switcher {
+  &:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  > .btn .theme-icon {
+    font-size: $type-size-xl;
+    line-height: 1;
+  }
+}
+
+.selection-menu {
+  padding: $space-1;
+
+  .dropdown-item:is([aria-pressed="true"], [aria-current="page"]) {
+    color: var(--theme-accent);
+    background-color: var(--theme-primary-subtle);
+  }
+
+  .dropdown-item:not(:is([aria-pressed="true"], [aria-current="page"])) .selection-check {
+    visibility: hidden;
+  }
+}
+
+@media (scripting: none) {
+  .theme-switcher {
+    display: none !important;
+  }
+}
+
+// Native disclosures are usable until the Bootstrap offcanvas is ready.
+html:not(.navigation-enhanced) .enhanced-navigation,
+html.navigation-enhanced .native-navigation {
+  display: none !important;
+}
+
+// Keep the fade outside the scrollport, even for long disclosure menus.
+.navigation-panel {
+  --navigation-panel-top: var(--site-header-height);
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  z-index: 1;
+}
+
+.navigation-panel-scroll {
+  max-height: calc(100dvh - var(--navigation-panel-top) - #{$space-4});
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.native-navigation > summary,
+.docs-toc-toggle {
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.native-navigation > summary:focus-visible {
+  outline-offset: -$shape-focus-offset;
+}
+
+// Reserve the control's space during initialization to avoid a header jump.
+doc-version-select:not([data-ready]) {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  doc-version-select {
+    display: none !important;
+  }
+}
+
+.docs-sidebar,
+.docs-toc-content {
+  nav {
+    a {
+      display: block;
+      padding: .125rem 0 .125rem $space-3;
+      color: inherit;
+      text-decoration: none;
+      border-left: .125rem solid transparent;
+
+      &:hover {
+        color: var(--theme-accent);
+      }
+
+      &.active {
+        color: var(--theme-accent);
+        font-weight: $type-weight-semibold;
+      }
+    }
+  }
+}
+
+.docs-sidebar {
+  grid-area: sidebar;
+  font-size: $type-size-sm;
+  line-height: $type-leading-navigation;
+
+  nav {
+    a {
+      padding-block: $space-1;
+    }
+
+    span {
+      color: var(--theme-text-emphasis);
+      display: block;
+      font-size: $type-size-base;
+      line-height: $type-leading-normal;
+      padding-top: $space-2;
+      padding-bottom: $space-2;
+      font-weight: $type-weight-semibold;
+    }
+
+    ul {
+      padding-left: 0;
+      margin-bottom: $space-2;
+      list-style: none;
+
+      ul ul {
+        padding-left: $space-3;
+      }
+    }
+
+    // Keep individual links compact and separate top-level navigation groups.
+    > ul > li > ul {
+      margin-bottom: 0;
+    }
+
+    > ul > li + li:has(> span) {
+      margin-top: $space-4;
+    }
+  }
+}
+
+.docs-toc {
+  grid-area: toc;
+  font-size: $type-size-sm;
+  line-height: $type-leading-navigation;
+}
+
+@include media-breakpoint-down(lg) {
+  body:has(.docs-toc-mobile) {
+    --docs-toc-bar-height: 2.5rem;
+  }
+
+  .docs-toc-toggle {
+    display: flex;
+    align-items: center;
+    height: var(--docs-toc-bar-height);
+    border-top: $shape-border-width solid var(--theme-border);
+    font-weight: $type-weight-medium;
+
+    > .theme-icon {
+      flex: 0 0 var(--mobile-nav-control-width, 2rem);
+      text-align: center;
+    }
+
+    &:focus-visible {
+      outline-offset: -$shape-focus-offset;
+    }
+  }
+
+  .docs-toc-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .docs-toc-mobile[open] .theme-icon[data-icon="chevron-down"] {
+    transform: rotate(180deg);
+  }
+
+  .docs-toc-panel {
+    --navigation-panel-top: calc(var(--site-header-height) + var(--docs-toc-bar-height));
+
+    > .navigation-panel-scroll {
+      padding-block: $space-3;
+    }
+
+    a:focus-visible {
+      outline-offset: -$shape-focus-offset;
+    }
+  }
+}
+
+.docs-bottom-navigation {
+  padding-block: $space-4;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-4;
+  font-size: $type-size-base;
+  line-height: $type-leading-normal;
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+
+    .theme-icon {
+      flex: 0 0 1em;
+    }
+  }
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__link--next {
+    grid-column: 2;
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+.docs-toc-content {
+  nav {
+    ul {
+      padding-left: 0;
+      margin-bottom: 0;
+      list-style: none;
+
+      ul {
+        padding-left: $space-4;
+        font-size: $type-size-sm;
+        line-height: $type-leading-navigation-nested;
+
+        a {
+          padding-block: .0625rem;
+        }
+      }
+    }
+  }
+}
+
+.site-header .offcanvas-body {
+  overscroll-behavior-y: none;
+}
+
+// Keep scrollbars visible but less prominent in both color schemes.
+.navigation-panel-scroll,
+.site-header .offcanvas-body,
+.docs-layout > .docs-sidebar,
+.docs-toc {
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-border-control) transparent;
+}
+
+// Start the scrollport immediately below the header so scrolling content
+// always disappears at the shared fading edge.
+@mixin sticky-docs-navigation {
+  --docs-sticky-top: calc(var(--site-header-height) + var(--docs-toc-bar-height));
+  position: sticky;
+  top: var(--docs-sticky-top);
+  // Preserve the initial spacing and optical alignment with the H1.
+  padding-block-start: calc(var(--docs-intro-top) + .125rem);
+  padding-block-end: $space-8;
+  scroll-padding-block: $space-4;
+  align-self: start;
+  max-height: calc(100dvh - var(--docs-sticky-top));
+  overflow-y: auto;
+
+  // Fade content at the viewport or footer edge without adding a wrapper.
+  mask-image: linear-gradient(to bottom, #000 calc(100% - #{$space-4}), transparent);
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    mask-image: none;
+  }
+}
+
+.docs-layout > .docs-sidebar {
+  display: none;
+}
+
+@include media-breakpoint-up(md) {
+  .docs-layout > .docs-sidebar {
+    @include sticky-docs-navigation;
+    display: block;
+    scrollbar-gutter: stable;
+
+    // The first entry starts at the same top edge as the document title.
+    nav > ul > li:first-child > :is(span, a) {
+      padding-top: 0;
+    }
+
+    nav a:focus-visible {
+      outline-offset: -$shape-focus-offset;
+    }
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .docs-toc {
+    @include sticky-docs-navigation;
+    z-index: 2;
+  }
+}

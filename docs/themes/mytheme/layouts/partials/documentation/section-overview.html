@@ -1,0 +1,17 @@
+{{- if .Sections -}}
+  {{- range partial "documentation/overview-order.html" (dict "page" . "pages" .Sections) -}}
+    <h2 id="{{ .LinkTitle | anchorize }}">{{ .LinkTitle }}</h2>
+    {{ if .Description }}{{ .RenderString (dict "markup" "markdown" "display" "block") .Description }}{{ end }}
+    <div class="overview-grid">
+      {{- range partial "documentation/overview-order.html" (dict "page" . "pages" .RegularPagesRecursive) -}}
+        {{ partial "documentation/page-preview.html" (dict "page" . "headingLevel" 3) }}
+      {{- end -}}
+    </div>
+  {{- end -}}
+{{- else -}}
+  <div class="overview-grid">
+    {{- range partial "documentation/overview-order.html" (dict "page" . "pages" .RegularPagesRecursive) -}}
+      {{ partial "documentation/page-preview.html" (dict "page" .) }}
+    {{- end -}}
+  </div>
+{{- end -}}

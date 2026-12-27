@@ -1,0 +1,32 @@
+{{- $index := slice -}}
+{{- range .RegularPages -}}
+  {{- $section := slice -}}
+  {{- range .Ancestors.Reverse -}}
+    {{- if not .IsHome -}}
+      {{- $section = append .Title $section -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $path := printf "/%s" (strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink) -}}
+  {{- $description := partial "documentation/plain-description.html" . -}}
+  {{- /* The formatted introduction is visible outside .Content, so index it too. */ -}}
+  {{- $intro := "" -}}
+  {{- if .Params.intro -}}
+    {{- $intro = .RenderString (dict "markup" "markdown") .Params.intro | plainify | htmlUnescape -}}
+  {{- end -}}
+  {{- /* Include fragment IDs so anchors are searchable even when not visible in .Plain. */ -}}
+  {{- $anchors := delimit (findRE `\sid="[^"]+"` .Content) " " | replaceRE `\sid="([^"]+)"` "$1" -}}
+  {{- $index = append (dict
+      "sections" $section
+      "title" .Title
+      "tags" .Params.tags
+      "description" $description
+      "categories" .Params.categories
+      "content" (printf "%s %s %s %s %s %s" .Title $path $description $intro .Plain $anchors | replaceRE `\s+` " " | strings.TrimSpace)
+      "search_sections" (partial "search/content-sections.html" .Content)
+      "url" .RelPermalink
+    ) $index -}}
+{{- end -}}
+{{- /* hugo-flexsearch 1.0.2 expects the trailing hash record and excludes it
+       from indexing. Share this hash with the HTML search widget. */ -}}
+{{- $hash := sha256 ($index | jsonify) -}}
+{{- return (dict "hash" $hash "index" (append (dict "hash" $hash) $index)) -}}

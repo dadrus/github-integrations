@@ -1,0 +1,26 @@
+{{- $page := .page -}}
+{{- $toc := .toc -}}
+<div class="container-xxl site-container docs-layout">
+  <aside class="docs-sidebar">
+    {{ partial "navigation/docs-menu.html" $page }}
+  </aside>
+
+  <main class="docs-main{{ if not $toc }} docs-main--no-toc{{ end }}">
+    {{ with $toc }}{{ partial "navigation/page-toc.html" . }}{{ end }}
+    <div class="docs-intro">
+      {{- $titleID := $page.Title | anchorize }}
+      <h1 id="{{ $titleID }}">{{ $page.Title }}{{ partial "documentation/heading-link.html" $titleID }}</h1>
+      {{ with (default $page.Description $page.Params.intro) }}
+        <div class="docs-description">{{ $page.RenderString (dict "markup" "markdown" "display" "block") . }}</div>
+      {{ end }}
+    </div>
+
+    <div class="docs-content">
+      <div class="docs-prose">
+        {{ partial "documentation/heading-links.html" .content }}
+      </div>
+      {{ partial "documentation/last-updated.html" .lastUpdated }}
+      {{ partial "navigation/bottom-navigation.html" $page }}
+    </div>
+  </main>
+</div>

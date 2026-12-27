@@ -1,0 +1,16 @@
+{{- with . -}}
+<details class="d-lg-none docs-toc-mobile text-body-secondary" name="mobile-navigation">
+  <summary class="container-xxl site-container docs-toc-toggle">
+    <span class="theme-icon" data-icon="toc" aria-hidden="true"></span>
+    <span class="docs-toc-label">On this page</span>
+    <span class="theme-icon" data-icon="chevron-down" aria-hidden="true"></span>
+  </summary>
+  <div class="navigation-panel docs-toc-panel">
+    <div class="navigation-panel-scroll docs-toc-content">
+      <div class="container-xxl site-container">
+        {{ replace (string .) `id="TableOfContents"` `id="TableOfContents-mobile"` | safeHTML }}
+      </div>
+    </div>
+  </div>
+</details>
+{{- end -}}

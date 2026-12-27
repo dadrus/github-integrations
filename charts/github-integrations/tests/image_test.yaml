@@ -1,0 +1,29 @@
+suite: release image
+templates:
+  - templates/job.yaml
+chart:
+  appVersion: 0.58.4@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  version: 0.13.0
+tests:
+  - it: retains the complete digest-pinned image reference
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/dadrus/github-integrations:0.58.4@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: "0.58.4"
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/version"]
+          value: "0.58.4"
+      - equal:
+          path: metadata.labels["helm.sh/chart"]
+          value: github-integrations-0.13.0
+  - it: supports an explicit image repository and tag
+    set:
+      image.repository: docker.io/dadrus/github-integrations
+      image.tag: latest
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/dadrus/github-integrations:latest
