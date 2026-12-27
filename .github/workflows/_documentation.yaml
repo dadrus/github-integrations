@@ -170,6 +170,8 @@ jobs:
         working-directory: ./source
         env:
           RELEASE: ${{ inputs.task == 'release' }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          CHART_VERSION: ${{ inputs.chart_version }}
         run: |
           set -euo pipefail
           metadata_dir="$RUNNER_TEMP/github-integrations-doc-metadata"
@@ -179,6 +181,10 @@ jobs:
             release_url=$(printf '%s' "${DOCUMENTATION_URL}${DOCUMENTATION_VERSION}/" | sed 's/[\\&|]/\\&/g')
             sed "s|x-release-url|$release_url|g" ./docs/redirect/index.html > "$metadata_dir/index.html"
             cp ../docs/sitemap.xml "$metadata_dir/sitemap.xml"
+            jq -n --arg version "$DOCUMENTATION_VERSION" \
+              --arg imageVersion "$IMAGE_TAG" --arg chartVersion "$CHART_VERSION" \
+              '{version: $version, imageVersion: $imageVersion, chartVersion: $chartVersion}' \
+              > "$metadata_dir/release.json"
           fi
       - name: Publish documentation
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
