@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.59.0-alpha](https://github.com/dadrus/github-integrations/compare/v0.58.4-alpha...v0.59.0-alpha) (2026-12-27)
+
+
+### Features
+
+* many many updates ([#565](https://github.com/dadrus/github-integrations/issues/565)) ([239b542](https://github.com/dadrus/github-integrations/commit/239b5420f735fff3f693e030ebadb2d0b2114d82))
+
 ## [0.58.4-alpha](https://github.com/dadrus/github-integrations/compare/v0.58.3-alpha...v0.58.4-alpha) (2026-03-20)
 
 
