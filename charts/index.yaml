@@ -2,6 +2,23 @@ apiVersion: v1
 entries:
   github-integrations:
   - apiVersion: v2
+    appVersion: 0.60.1-alpha@sha256:a6c824414a4ff708a26deb7643c11f8beffc6ea92a71f16ae8643da0ccc647ae
+    created: "2026-12-27T20:29:35.319253882Z"
+    description: A small Job for testing Helm chart publication and image versioning
+    digest: ec467de249f2edda3de474712474778f7f2749867a5c8ef717249a3385c50369
+    home: https://dadrus.github.io/github-integrations/
+    kubeVersion: ^1.30.0
+    maintainers:
+    - email: dadrus@gmx.de
+      name: Dimitrij Drus
+    name: github-integrations
+    sources:
+    - https://github.com/dadrus/github-integrations
+    type: application
+    urls:
+    - https://dadrus.github.io/github-integrations/charts/github-integrations-0.14.0.tgz
+    version: 0.14.0
+  - apiVersion: v2
     appVersion: 0.58.4-alpha
     created: "2026-03-20T20:19:14.822185666Z"
     description: GH Integration tests
@@ -311,4 +328,4 @@ entries:
     urls:
     - https://dadrus.github.io/github-integrations/charts/heimdall-0.1.0.tgz
     version: 0.1.0
-generated: "2026-03-20T20:19:14.821223365Z"
+generated: "2026-12-27T20:29:35.318788087Z"
