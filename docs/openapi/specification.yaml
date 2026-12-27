@@ -328,6 +328,7 @@ paths:
       parameters:
         - name: If-None-Match
           in: header
+          description: The entity tag of the previously retrieved JWKS, used for conditional requests.
           required: false
           schema:
             $ref: '#/components/schemas/If-None-Match'
@@ -572,6 +573,7 @@ paths:
       parameters:
         - name: path_and_query_params
           in: path
+          required: true
           description: The path and query parameter to match a rule and to work on.
           schema:
             type: string
