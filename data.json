@@ -1,42 +1,13 @@
 [
-  {
-    "version": "v0.55.1-alpha",
-    "path": "/heimdall/v0.55.1-alpha"
-  },
-  {
-    "version": "v0.55.2-alpha",
-    "path": "/heimdall/v0.55.2-alpha"
-  },
-  {
-    "version": "v0.55.3-alpha",
-    "path": "/heimdall/v0.55.3-alpha"
-  },
-  {
-    "version": "v0.56.0-alpha",
-    "path": "/heimdall/v0.56.0-alpha"
-  },
-  {
-    "version": "v0.57.0-alpha",
-    "path": "/heimdall/v0.57.0-alpha"
-  },
-  {
-    "version": "v0.58.0-alpha",
-    "path": "/heimdall/v0.58.0-alpha"
-  },
-  {
-    "version": "v0.58.1-alpha",
-    "path": "/heimdall/v0.58.1-alpha"
-  },
-  {
-    "version": "v0.58.2-alpha",
-    "path": "/heimdall/v0.58.2-alpha"
-  },
-  {
-    "version": "v0.58.3-alpha",
-    "path": "/heimdall/v0.58.3-alpha"
-  },
-  {
-    "version": "v0.58.4-alpha",
-    "path": "/heimdall/v0.58.4-alpha"
-  }
+  { "version": "dev", "path": "/github-integrations/dev" },
+  { "version": "v0.60.1-alpha", "path": "/github-integrations/v0.60.1-alpha" },
+  { "version": "v0.59.0-alpha", "path": "/github-integrations/v0.59.0-alpha" },
+  { "version": "v0.58.4-alpha", "path": "/github-integrations/v0.58.4-alpha" },
+  { "version": "v0.57.0-alpha", "path": "/github-integrations/v0.57.0-alpha" },
+  { "version": "v0.56.0-alpha", "path": "/github-integrations/v0.56.0-alpha" },
+  { "version": "v0.55.3-alpha", "path": "/github-integrations/v0.55.3-alpha" },
+  { "version": "v0.54.0-alpha", "path": "/github-integrations/v0.54.0-alpha" },
+  { "version": "v0.53.0-alpha", "path": "/github-integrations/v0.53.0-alpha" },
+  { "version": "v0.52.14-alpha", "path": "/github-integrations/v0.52.14-alpha" },
+  { "version": "v0.51.18-alpha", "path": "/github-integrations/v0.51.18-alpha" }
 ]
