@@ -1,0 +1,105 @@
+<div class="navbar navbar-expand-md">
+  <nav class="container-xxl site-container flex-nowrap" aria-label="Main navigation">
+    {{ if not .IsHome }}
+    <details class="native-navigation d-md-none" name="mobile-navigation">
+      <summary class="btn btn-link navbar-toggler border-0 shadow-none" aria-label="Browse documentation">
+        <span class="theme-icon" data-icon="menu" aria-hidden="true"></span>
+      </summary>
+      <div class="navigation-panel">
+        <div class="navigation-panel-scroll docs-sidebar p-3">
+          {{ partial "navigation/docs-menu.html" . }}
+        </div>
+      </div>
+    </details>
+    <button class="enhanced-navigation btn btn-link d-md-none navbar-toggler border-0 shadow-none" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#docsMenuContent"
+            aria-controls="docsMenuContent" aria-haspopup="dialog" aria-label="Open docs menu">
+      <span class="theme-icon" data-icon="menu" aria-hidden="true"></span>
+    </button>
+
+    <nav class="offcanvas offcanvas-start d-md-none bg-body-tertiary text-body" tabindex="-1" id="docsMenuContent" aria-labelledby="docsMenuContentLabel">
+      <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="docsMenuContentLabel">Browse {{ with .FirstSection }}{{ .Title }}{{ else }}documentation{{ end }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close docs menu"></button>
+      </div>
+      <div class="offcanvas-body docs-sidebar">
+        {{ partial "navigation/docs-menu.html" . }}
+      </div>
+    </nav>
+
+    {{ end }}
+    <div class="d-flex align-items-baseline">
+      <a class="navbar-brand fw-semibold me-0 {{ if .IsHome -}} active {{ end }}" href="{{ .Site.Home.RelPermalink }}">
+      <svg class="brand-mark" viewBox="65 5 382 465" aria-hidden="true" focusable="false">
+        <use href="#heimdall-brand" width="512" height="512"/>
+      </svg>{{ .Site.Title }}
+    </a>
+      <ul class="navbar-nav d-none d-md-flex ms-3">
+        {{ partial "navigation/main-menu.html" (dict "page" . "scope" "desktop") }}
+      </ul>
+    </div>
+    <div class="d-flex">
+      {{ if not .IsHome }}
+      <button type="button" class="search-control btn btn-link d-inline-flex align-items-center align-self-center gap-2 text-start text-decoration-none shadow-none" data-bs-toggle="modal" data-bs-target="#docSearch"
+              aria-controls="docSearch" aria-haspopup="dialog" aria-label="Open search" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K / ⌘K)">
+        <span class="theme-icon flex-shrink-0" data-icon="search" aria-hidden="true"></span>
+        <span class="d-none d-md-inline text-truncate">Search...</span>
+        <span class="search-shortcut d-none d-md-inline ms-auto text-nowrap" aria-hidden="true">Ctrl K</span>
+      </button>
+      {{ end }}
+
+      <details class="native-navigation d-md-none" name="mobile-navigation">
+        <summary class="btn btn-link navbar-toggler border-0 shadow-none" aria-label="Browse main menu">
+          <span class="theme-icon" data-icon="ellipsis" aria-hidden="true"></span>
+        </summary>
+        <div class="navigation-panel">
+          <div class="navigation-panel-scroll p-3">
+            <ul class="navbar-nav">
+              {{ partial "navigation/main-menu.html" (dict "page" . "native" true) }}
+              {{ with .Site.Menus.social }}
+                {{ partial "navigation/social-menu-items.html" . }}
+              {{ end }}
+            </ul>
+          </div>
+        </div>
+      </details>
+      <button class="enhanced-navigation btn btn-link navbar-toggler border-0 shadow-none" type="button"
+              data-bs-toggle="offcanvas" data-bs-target="#mainMenuContent"
+              aria-controls="mainMenuContent" aria-haspopup="dialog" aria-label="Open main menu">
+        <span class="theme-icon" data-icon="ellipsis" aria-hidden="true"></span>
+      </button>
+      <div class="offcanvas offcanvas-end bg-body main-menu-panel" tabindex="-1" id="mainMenuContent" aria-labelledby="mainMenuContentLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title" id="mainMenuContentLabel">{{ .Site.Title }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close main menu"></button>
+        </div>
+        <div class="offcanvas-body align-items-md-center">
+          <ul class="navbar-nav flex-column d-md-none">
+            {{ partial "navigation/main-menu.html" (dict "page" . "scope" "mobile") }}
+          </ul>
+          <hr class="d-md-none">
+          <ul class="navbar-nav flex-column ms-auto">
+            <doc-version-select class="nav-item dropdown"
+                                version-file="{{ .Site.Params.version_file }}"
+                                current-version="{{ .Site.Params.version }}"
+                                current-page="/{{ strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink }}" >
+              <button id="version-select-toggle" class="btn btn-link d-flex align-items-center gap-2 text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Version: {{ .Site.Params.version }}">
+                <span class="theme-icon d-none d-md-inline-block" data-icon="tag" aria-hidden="true"></span>
+                <span class="d-md-none me-auto">Version</span>
+                <span class="version-value">{{ .Site.Params.version }}</span>
+              </button>
+            </doc-version-select>
+          </ul>
+          <ul class="navbar-nav flex-column">
+            {{ partial "navigation/theme-switcher.html" . }}
+          </ul>
+          {{ with .Site.Menus.social }}
+          <ul class="navbar-nav flex-column flex-md-row">
+            {{ partial "navigation/social-menu-items.html" . }}
+          </ul>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

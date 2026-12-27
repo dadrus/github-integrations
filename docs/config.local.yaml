@@ -1,0 +1,13 @@
+# Overrides for `just run-docs` only.
+baseURL: http://localhost:1313/
+params:
+  version_file: /data.json
+
+module:
+  mounts:
+    - source: /tmp/github-integrations-doc-versions
+      target: static
+    - source: assets
+      target: assets
+    - source: openapi
+      target: assets/openapi

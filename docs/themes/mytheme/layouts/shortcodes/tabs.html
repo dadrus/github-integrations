@@ -1,0 +1,13 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $inner := .Inner -}}
+{{- if not (.Store.Get "count") -}}
+    {{- errorf "tabs: at least one tab is required at %s" .Position -}}
+{{- end -}}
+{{ if .Parent }}++++{{ end }}
+<fieldset class="content-tabs {{ .Get "class" }}">
+    <legend class="visually-hidden">{{ .Get "label" | default "Content options" }}</legend>
+    <div class="content-tab-options d-flex flex-wrap align-items-start">
+        {{ $inner }}
+    </div>
+</fieldset>
+{{ if .Parent }}++++{{ end }}

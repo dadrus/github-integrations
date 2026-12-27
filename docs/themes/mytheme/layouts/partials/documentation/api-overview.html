@@ -1,0 +1,7 @@
+{{- with partial "documentation/overview-order.html" (dict "page" . "pages" .Pages) -}}
+  <div class="overview-grid">
+    {{- range . -}}
+      {{ partial "documentation/page-preview.html" (dict "page" .) }}
+    {{- end -}}
+  </div>
+{{- end -}}

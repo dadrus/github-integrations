@@ -1,0 +1,5 @@
+{{- define "main" -}}
+  {{- $lastUpdated := false -}}
+  {{- with .GitInfo }}{{ $lastUpdated = .AuthorDate }}{{ end -}}
+  {{- partial "documentation/page.html" (dict "page" . "lastUpdated" $lastUpdated "content" (partial "documentation/api-overview.html" .)) -}}
+{{- end -}}

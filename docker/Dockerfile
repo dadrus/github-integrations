@@ -1,7 +1,7 @@
 # Builder image to build the app
 ARG USER=test
 
-FROM --platform=$BUILDPLATFORM golang:1.26.1-bookworm@sha256:8e8aa801e8417ef0b5c42b504dd34db3db911bb73dba933bd8bde75ed815fdbb AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:261318a21dda88645cf53c3b637541e430b830b17fe6254b4efad80d352934d2 AS builder
 ARG USER
 ARG TARGETARCH
 ARG VERSION="unknown"
@@ -18,7 +18,7 @@ WORKDIR /build
 
 COPY . .
 RUN go mod download && go mod verify && \
-    CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -trimpath -ldflags="-buildid= -w -s -X github.com/dadrus/github-integrations/version.Version=${VERSION}"
+    CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -trimpath -buildvcs=false -ldflags="-buildid= -w -s -X github.com/dadrus/github-integrations/version.Version=${VERSION}"
 
 # The actual image of the app
 FROM scratch

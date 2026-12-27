@@ -1,0 +1,15 @@
+{{- $page := .page -}}
+<ul>
+  {{- range .items }}
+    <li>
+      {{- if .HasChildren }}
+        <span>{{ default .Title .Name }}</span>
+        {{ partial "navigation/docs-menu-items.html" (dict "page" $page "items" .Children) }}
+      {{- else }}
+        {{- $current := eq $page.RelPermalink .URL }}
+        {{- $active := or $current (and .Page (.Page.IsAncestor $page)) }}
+        <a class="{{ if $active }}active{{ end }}" href="{{ .URL }}"{{ if $current }} aria-current="page"{{ end }}>{{ default .Title .Name }}</a>
+      {{- end }}
+    </li>
+  {{- end }}
+</ul>

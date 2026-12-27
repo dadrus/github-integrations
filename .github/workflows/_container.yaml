@@ -1,0 +1,238 @@
+name: Container
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        description: "lint, build, publish, or release"
+        required: true
+        type: string
+      skip:
+        description: JSON array of prerequisite checks to skip
+        required: false
+        type: string
+        default: '[]'
+      version:
+        description: GitHub Integrations version embedded in the binary
+        required: false
+        type: string
+      tag_prefix:
+        description: Optional prefix for the versioned image tag
+        required: false
+        type: string
+      alias:
+        description: Additional image tag for publication
+        required: false
+        type: string
+    secrets:
+      DOCKERHUB_USER:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+    outputs:
+      image_version:
+        description: OCI image version (release tag without v or dev commit SHA)
+        value: ${{ jobs.build-and-publish.outputs.image_version }}
+      dockerhub_image_digest:
+        description: "Manifest digest of the DockerHub image"
+        value: ${{ jobs.build-and-publish.outputs.dockerhub_image_digest }}
+      ghcr_image_digest:
+        description: "Manifest digest of the GHCR image"
+        value: ${{ jobs.build-and-publish.outputs.ghcr_image_digest }}
+
+env:
+  # renovate: datasource=github-releases depName=sigstore/cosign
+  COSIGN_VERSION: "v3.1.7"
+  # renovate: datasource=github-releases depName=CycloneDX/cyclonedx-gomod
+  CYCLONEDX_GOMOD_VERSION: "v1.9.0"
+  # renovate: datasource=github-releases depName=oras-project/oras extractVersion=^v?(?<version>.+)$
+  ORAS_VERSION: "1.3.6"
+
+jobs:
+  lint:
+    name: Lint Dockerfiles
+    if: inputs.task == 'lint' || (contains(fromJSON('["build","publish","release"]'), inputs.task) && !contains(fromJSON(inputs.skip), 'lint'))
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - &harden-runner
+        name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint Dockerfiles
+        uses: reviewdog/action-hadolint@51420894b1014f78e75ada23c1a2732291ffc774 # v1.58.0
+        with:
+          reporter: github-pr-review
+          reviewdog_flags: -fail-level=error
+
+  build:
+    name: Build Images
+    if: inputs.task == 'build'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *harden-runner
+      - name: Validate build version
+        if: inputs.version == ''
+        run: |
+          echo "Missing GitHub Integrations version." >&2
+          exit 1
+      - *checkout
+      - name: Build container images
+        uses: ./.github/actions/container-build
+        with:
+          push: "false"
+          version: ${{ inputs.version }}
+
+  build-and-publish:
+    name: Build and Publish Images
+    needs: lint
+    if: ${{ !cancelled() && !failure() && inputs.task != 'lint' && inputs.task != 'build' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: ${{ inputs.task == 'release' && 360 || 20 }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    outputs:
+      image_version: ${{ steps.image-version.outputs.version }}
+      dockerhub_image_digest: ${{ steps.images.outputs.dockerhub_image_digest }}
+      ghcr_image_digest: ${{ steps.images.outputs.ghcr_image_digest }}
+    steps:
+      - *harden-runner
+      - name: Validate workflow identity
+        if: github.repository != job.workflow_repository || github.sha != job.workflow_sha
+        run: |
+          echo "The calling and called workflows must use the same repository and commit." >&2
+          exit 1
+      - name: Validate task
+        if: inputs.task != 'publish' && inputs.task != 'release'
+        run: |
+          echo "Unsupported container task." >&2
+          exit 1
+      - name: Resolve image version
+        id: image-version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          : "${VERSION:?Missing GitHub Integrations version}"
+          printf 'version=%s\n' "${VERSION#v}" >> "$GITHUB_OUTPUT"
+      - *checkout
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "${{ env.COSIGN_VERSION }}"
+      - name: Generate SBOM
+        uses: CycloneDX/gh-gomod-generate-sbom@efc74245d6802c8cefd925620515442756c70d8f # v2.0.0
+        with:
+          version: "${{ env.CYCLONEDX_GOMOD_VERSION }}"
+          args: app -licenses -assert-licenses -json -std -output CycloneDX-SBOM.json -main .
+      - &login-dockerhub
+        name: Login to DockerHub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - &login-ghcr
+        name: Login to GitHub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish container images
+        id: images
+        uses: ./.github/actions/container-build
+        with:
+          push: "true"
+          version: ${{ inputs.version }}
+          image_version: ${{ steps.image-version.outputs.version }}
+          tag: ${{ inputs.tag_prefix }}${{ steps.image-version.outputs.version }}
+          alias: ${{ inputs.alias }}
+      - name: Sign images and attest SBOM
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGES: |-
+            docker.io/${{ github.repository }}@${{ steps.images.outputs.dockerhub_image_digest }}
+            ghcr.io/${{ github.repository }}@${{ steps.images.outputs.ghcr_image_digest }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            cosign sign --yes "$image"
+            cosign attest --yes --predicate CycloneDX-SBOM.json --type cyclonedx "$image"
+          done <<< "$IMAGES"
+      - name: Update DockerHub repository description & readme
+        if: inputs.task == 'release'
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          short-description: ${{ github.event.repository.description }}
+          readme-filepath: ./DockerHub-README.md
+
+  attest:
+    name: Generate Provenance
+    needs: build-and-publish
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
+    with:
+      # GitHub prefixes the build job with the stable caller job name.
+      watch-jobs: Container / Build and Publish Images
+      collect-artifacts: false
+      subjects: ${{ needs.build-and-publish.outputs.dockerhub_image_digest }},${{ needs.build-and-publish.outputs.ghcr_image_digest }}
+      artifact-name: container-provenance
+      build-from-source: false
+      version: v0.1.4
+      verify: true
+
+  publish-provenance:
+    name: Publish Provenance
+    needs: [build-and-publish, attest]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - *harden-runner
+      - name: Install ORAS
+        uses: oras-project/setup-oras@v2.0.3
+        with:
+          version: "${{ env.ORAS_VERSION }}"
+      - name: Download provenance
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-provenance
+      - *login-dockerhub
+      - *login-ghcr
+      - name: Publish OCI provenance
+        env:
+          IMAGES: |-
+            docker.io/${{ github.repository }}@${{ needs.build-and-publish.outputs.dockerhub_image_digest }}
+            ghcr.io/${{ github.repository }}@${{ needs.build-and-publish.outputs.ghcr_image_digest }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            oras attach "$image" \
+              --artifact-type application/vnd.dev.sigstore.bundle.v0.3+json \
+              --annotation dev.sigstore.bundle.content=dsse-envelope \
+              --annotation dev.sigstore.bundle.predicateType=https://slsa.dev/provenance/v1 \
+              provenance.intoto.json:application/vnd.dev.sigstore.bundle.v0.3+json
+          done <<< "$IMAGES"

@@ -1,0 +1,6 @@
+{{- $page := . -}}
+{{- with $page.Params.sidebar_menu }}
+<nav aria-label="Documentation navigation" data-scroll-key="{{ $page.Site.Home.RelPermalink }}:{{ . }}">
+  {{ partial "navigation/docs-menu-items.html" (dict "page" $page "items" (index $page.Site.Menus .)) }}
+</nav>
+{{- end }}

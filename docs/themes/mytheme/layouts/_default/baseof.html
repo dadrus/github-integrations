@@ -1,9 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
-  {{- partial "head.html" . -}}
+  {{- partial "shell/head.html" . -}}
   <body>
-    {{- partial "header.html" . }}
+    {{- (resources.Get "brand/heimdall.svg").Content | safeHTML }}
+    <header class="site-header sticky-top">
+      {{- partial "shell/header.html" . }}
+      {{- block "mobile-toc" . }}{{- end }}
+    </header>
+    {{- partial "search/dialog.html" . }}
     {{- block "main" . }}{{- end }}
-    {{- partial "footer.html" . -}}
+    {{- partial "shell/footer.html" . }}
+    {{- partial "shell/scripts.html" . -}}
   </body>
 </html>

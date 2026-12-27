@@ -1,0 +1,265 @@
+name: Helm Chart
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        description: "lint, test, build, publish, or release"
+        required: true
+        type: string
+      skip:
+        description: JSON array of prerequisite checks to skip
+        required: false
+        type: string
+        default: '[]'
+      app_version:
+        description: Application version to set in the packaged chart
+        required: false
+        type: string
+      chart_version_suffix:
+        description: Optional suffix appended to the chart version
+        required: false
+        type: string
+    outputs:
+      chart_version:
+        description: Packaged Helm chart version
+        value: ${{ jobs.build.outputs.chart_version }}
+      digest:
+        description: Manifest digest of the OCI chart
+        value: ${{ jobs.publish.outputs.digest }}
+      image_name:
+        description: OCI chart repository
+        value: ${{ jobs.publish.outputs.image_name }}
+
+env:
+  # renovate: datasource=github-releases depName=sigstore/cosign
+  COSIGN_VERSION: "v3.1.7"
+  # renovate: datasource=github-releases depName=helm/helm extractVersion=^v?(?<version>.+)$
+  HELM_VERSION: "3.18.5"
+  # renovate: datasource=github-releases depName=helm-unittest/helm-unittest
+  HELM_UNITTEST_VERSION: "v1.0.0"
+  # renovate: datasource=github-releases depName=yannh/kubeconform extractVersion=^v?(?<version>.+)$
+  KUBECONFORM_VERSION: "0.6.7"
+  # renovate: datasource=github-releases depName=oras-project/oras extractVersion=^v?(?<version>.+)$
+  ORAS_VERSION: "1.3.6"
+  KUBERNETES_API_VERSION: "1.31.0"
+
+jobs:
+  lint:
+    name: Lint Chart
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    if: inputs.task == 'lint' || (contains(fromJSON('["test","build","publish","release"]'), inputs.task) && !contains(fromJSON(inputs.skip), 'lint'))
+    steps:
+      - &harden-runner
+        name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup k8s tools
+        uses: yokawasa/action-setup-kube-tools@6b6802b7eab7589aa392b4eabc673f638f444ecf # v0.15.1
+        with:
+          setup-tools: |
+            helm
+            kubeconform
+          helm: '${{ env.HELM_VERSION }}'
+          kubeconform: '${{ env.KUBECONFORM_VERSION }}'
+      - name: Helm Lint
+        run: helm lint ./charts/github-integrations
+      - name: Validate Kubernetes manifests
+        run: |
+          helm template ./charts/github-integrations > chart-config.yaml
+          kubeconform -kubernetes-version ${{ env.KUBERNETES_API_VERSION }} chart-config.yaml
+
+  test:
+    name: Test Chart
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    if: inputs.task == 'test' || (contains(fromJSON('["build","publish","release"]'), inputs.task) && !contains(fromJSON(inputs.skip), 'test'))
+    steps:
+      - *harden-runner
+      - *checkout
+      - &setup-helm
+        name: Setup Helm
+        uses: yokawasa/action-setup-kube-tools@6b6802b7eab7589aa392b4eabc673f638f444ecf # v0.15.1
+        with:
+          setup-tools: helm
+          helm: '${{ env.HELM_VERSION }}'
+      - name: Install Helm Unittest
+        run: helm plugin install --version ${{ env.HELM_UNITTEST_VERSION }} https://github.com/helm-unittest/helm-unittest.git
+      - name: Run tests
+        run: |
+          helm unittest ./charts/github-integrations
+
+  build:
+    name: Build Chart
+    needs:
+      - lint
+      - test
+    if: ${{ !cancelled() && !failure() && inputs.task != 'lint' && inputs.task != 'test' }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      chart_version: ${{ steps.package.outputs.chart_version }}
+      artifact_id: ${{ steps.upload-chart.outputs.artifact-id }}
+    steps:
+      - *harden-runner
+      - name: Validate task
+        if: inputs.task != 'build' && inputs.task != 'publish' && inputs.task != 'release'
+        run: |
+          echo "Unsupported Helm task." >&2
+          exit 1
+      - *checkout
+      - *setup-helm
+      - name: Package the chart
+        id: package
+        env:
+          APP_VERSION: ${{ inputs.app_version }}
+          VERSION_SUFFIX: ${{ inputs.chart_version_suffix }}
+        run: |
+          set -euo pipefail
+          : "${APP_VERSION:?Missing application version}"
+          CHART_VERSION="$(yq '.version' charts/github-integrations/Chart.yaml)$VERSION_SUFFIX"
+          mkdir -p ./dist
+          helm package ./charts/github-integrations --destination ./dist --version "$CHART_VERSION" --app-version "$APP_VERSION"
+          printf 'chart_version=%s\n' "$CHART_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Upload Helm chart
+        id: upload-chart
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: helm-chart
+          path: ./dist/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish Chart
+    needs: build
+    if: inputs.task == 'publish' || inputs.task == 'release'
+    concurrency:
+      group: gh-pages
+      queue: max
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    outputs:
+      digest: ${{ steps.publish-ghcr.outputs.digest }}
+      image_name: ${{ steps.publish-ghcr.outputs.image_name }}
+    steps:
+      - *harden-runner
+      - name: Validate workflow identity
+        if: github.repository != job.workflow_repository || github.sha != job.workflow_sha
+        run: |
+          echo "The calling and called workflows must use the same repository and commit." >&2
+          exit 1
+      - *setup-helm
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "${{ env.COSIGN_VERSION }}"
+      - name: Download Helm chart
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: ./dist
+      - name: Checkout Helm repository index
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: gh-pages
+          sparse-checkout: charts/index.yaml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Update Helm repository index
+        run: |
+          helm repo index ./dist --url https://dadrus.github.io/github-integrations/charts --merge ./gh-pages/charts/index.yaml
+      - name: Publish Helm Chart to GH Pages
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: charts
+          keep_files: true
+      - &login-ghcr
+        name: Login to GitHub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish Chart to GHCR
+        id: publish-ghcr
+        env:
+          CHART_VERSION: ${{ needs.build.outputs.chart_version }}
+        run: |
+          set -euo pipefail
+          REPOSITORY="ghcr.io/$GITHUB_REPOSITORY/chart"
+          OUTPUT=$(helm push "./dist/github-integrations-${CHART_VERSION}.tgz" "oci://$REPOSITORY" \
+            --registry-config "${DOCKER_CONFIG:-$HOME/.docker}/config.json" 2>&1) || {
+            echo "Helm push failed: $OUTPUT"
+            exit 1
+          }
+          DIGEST=$(echo "$OUTPUT" | grep "Digest:" | awk '{print $2}')
+          printf 'image_name=%s\ndigest=%s\n' "$REPOSITORY/github-integrations" "$DIGEST" >> "$GITHUB_OUTPUT"
+      - name: Sign the Helm chart in GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHART: ${{ steps.publish-ghcr.outputs.image_name }}@${{ steps.publish-ghcr.outputs.digest }}
+        run: cosign sign --yes "$CHART"
+
+  attest:
+    name: Generate Provenance
+    needs: publish
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
+    with:
+      # GitHub prefixes the build job with the stable caller job name.
+      watch-jobs: Helm Chart / Build Chart,Helm Chart / Publish Chart
+      collect-artifacts: false
+      subjects: ${{ needs.publish.outputs.digest }}
+      artifact-name: helm-provenance
+      build-from-source: false
+      version: v0.1.4
+      verify: true
+
+  publish-provenance:
+    name: Publish Provenance
+    needs: [publish, attest]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - *harden-runner
+      - name: Install ORAS
+        uses: oras-project/setup-oras@v2.0.3 # Immutable release
+        with:
+          version: "${{ env.ORAS_VERSION }}"
+      - name: Download provenance
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: helm-provenance
+      - *login-ghcr
+      - name: Publish OCI provenance
+        env:
+          CHART: ${{ needs.publish.outputs.image_name }}@${{ needs.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          oras attach "$CHART" \
+            --artifact-type application/vnd.dev.sigstore.bundle.v0.3+json \
+            --annotation dev.sigstore.bundle.content=dsse-envelope \
+            --annotation dev.sigstore.bundle.predicateType=https://slsa.dev/provenance/v1 \
+            provenance.intoto.json:application/vnd.dev.sigstore.bundle.v0.3+json
