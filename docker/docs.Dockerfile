@@ -4,7 +4,7 @@ LABEL maintainer=dadrus@gmx.de
 # renovate: datasource=github-releases depName=gohugoio/hugo extractVersion=^v?(?<version>.+)$
 ARG HUGO_VERSION=0.170.0
 # renovate: datasource=github-releases depName=sass/dart-sass
-ARG DART_SASS_VERSION=1.108.2
+ARG DART_SASS_VERSION=1.109.0
 # renovate: datasource=rubygems depName=asciidoctor
 ARG ASCIIDOCTOR_VERSION=2.0.26
 # renovate: datasource=rubygems depName=asciidoctor-html5s
