@@ -27,7 +27,7 @@ on:
 
 env:
   # renovate: datasource=node-version depName=node
-  NODE_VERSION: "24.8.0"
+  NODE_VERSION: "24.24.0"
   # renovate: datasource=ruby-version depName=ruby versioning=semver-coerced extractVersion=^(?<version>\d+\.\d+)\.\d+$
   RUBY_VERSION: "3.4"
   # renovate: datasource=github-releases depName=gohugoio/hugo extractVersion=^v?(?<version>.+)$
