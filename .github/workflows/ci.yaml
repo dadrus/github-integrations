@@ -99,7 +99,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Get google/go-licenses package
-        run: go install github.com/google/go-licenses@"$GO_LICENSES_VERSION"
+        run: go install github.com/google/go-licenses/v2@"$GO_LICENSES_VERSION"
       - name: Check the licenses
         run: go-licenses check --disallowed_types=forbidden,restricted,reciprocal,permissive,unknown .
 
