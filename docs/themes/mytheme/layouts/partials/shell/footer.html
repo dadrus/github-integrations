@@ -1,0 +1,12 @@
+{{ if or .Site.Params.copyright .Site.Params.license }}
+<footer class="site-footer">
+  <div class="container-xxl site-container d-flex flex-wrap align-items-center justify-content-between gap-2">
+    {{ with .Site.Params.copyright }}
+    <span>{{ . }}</span>
+    {{ end }}
+    {{ with .Site.Params.license }}
+    <a href="{{ .url }}">{{ .name }} licensed</a>
+    {{ end }}
+  </div>
+</footer>
+{{ end }}

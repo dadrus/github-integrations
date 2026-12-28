@@ -1,213 +1,620 @@
-.jumbotron {
-  padding: 4rem 2rem;
-  margin-bottom: 2rem;
-  background-color: var(--bs-light);
-  border-radius: .3rem;
+// Self-hosted variable fonts; URLs are relative to the generated stylesheet.
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
 }
 
-.nav .nav {
-  padding-left: 1rem;
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter/InterVariable-Italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
 
-  .nav-link {
-    padding-top: calc(var(--bs-nav-link-padding-y) / 2);
-    padding-bottom: calc(var(--bs-nav-link-padding-y) / 2);
+.brand-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+// Use the same accent hue as links in both color modes.
+.text-accent {
+  color: var(--theme-accent);
+}
+
+.site-container {
+  padding-inline: $space-4;
+
+  @include media-breakpoint-up(md) {
+    padding-inline: $space-6;
   }
 }
 
-footer {
-  background-color: rgba(var(--bs-light-rgb), 1) !important;
+.site-footer {
+  margin-top: $space-4;
+  padding-block: $space-6;
+
+  font-size: $type-size-sm;
+  line-height: $type-leading-normal;
+  color: var(--theme-text-muted);
+  background-color: var(--theme-surface-muted);
 
   a {
-    color: $gray-600;
-    text-decoration: none;
+    color: inherit;
 
     &:hover,
     &:focus {
-      color: $link-color;
-      text-decoration: underline;
+      color: var(--theme-accent);
     }
   }
 }
 
-.imageblock {
-  .title {
-    font-weight: bold;
-  }
+// Let sticky documentation navigation reach the footer rather than stopping
+// at its outer margin. Keep the equivalent spacing on the document content.
+.docs-layout + .site-footer {
+  margin-top: 0;
+}
+
+// Content emitted by the Asciidoctor HTML5s backend.
+.image-block {
+  margin-bottom: $space-6;
+
   img {
-    height: auto !important;
-    max-width: 100% !important;
+    @extend .img-fluid;
+  }
+}
+
+.image-block > figcaption {
+  @extend .fw-medium;
+  margin-top: $space-2;
+}
+
+.api-reference .api-example__title {
+  @extend .fw-semibold;
+  margin-bottom: $space-2;
+}
+
+.table-block {
+  @extend .table-responsive;
+
+  > table {
+    @extend .table;
+    @extend .table-sm;
+    @extend .table-borderless;
+    --bs-table-color: var(--theme-text);
+
+    > thead > tr > th {
+      color: var(--theme-text-emphasis);
+      border-bottom: $shape-border-width solid var(--theme-border);
+    }
+
+    > :not(caption) > * > * {
+      vertical-align: top;
+    }
+  }
+}
+
+// Fragment navigation and the TOC scroll tracking share this reading position.
+.docs-intro h1[id],
+.docs-content [id] {
+  scroll-margin-top: calc(var(--site-header-height) + var(--docs-toc-bar-height, 0px) + var(--docs-intro-top));
+}
+
+.error-page {
+  padding-block: $space-12;
+
+  h1 {
+    font-size: $type-heading-1;
+    font-weight: $type-weight-bold;
+    margin-bottom: $space-4;
   }
 
-  margin-bottom: 1.5rem;
-}
-
-h2 {
-  margin-top: 3rem;
-  margin-bottom: 1rem;
-  font-size: 2rem;
-}
-
-h3 {
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
-}
-
-.paragraph {
   p {
-    line-height: 1.7;
+    margin-bottom: $space-6;
   }
 }
 
-.exampleblock {
-  margin: 2rem 0;
-
-  .title {
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-  }
+.landingpage :is(h1, h2, h3)[id] {
+  scroll-margin-top: calc(var(--site-header-height) + #{$space-4});
 }
 
-.listingblock {
-  pre {
-    padding: .75rem;
-  }
-  b {
-    display: none;
-  }
+// Shared top spacing for the document introduction and sticky navigation.
+.docs-layout {
+  --docs-intro-top: #{$space-8};
+  --docs-heading-font-size: #{$type-heading-1};
 }
 
-.colist {
-  b {
-    display: none;
+// A shared reading rhythm for documentation prose, lists and descriptions.
+.docs-intro,
+.docs-content {
+  line-height: $type-leading-prose;
+}
+
+// Keep the type scale local to documentation, not the landing page or navigation.
+.docs-intro h1 {
+  font-size: var(--docs-heading-font-size);
+  font-weight: $type-weight-bold;
+  line-height: $type-leading-tight;
+  letter-spacing: $type-tracking-large;
+  margin-bottom: $space-6;
+}
+
+.docs-content {
+  --content-block-spacing: #{$space-6};
+
+  // Keep nested content and overview entries compact.
+  :where(p, ul, ol):not(:where(li *, .admonition-block *, .table-block *, .layout-grid-entry *, .overview-card *)) {
+    margin-bottom: var(--content-block-spacing);
   }
-  td {
-    vertical-align: top;
-    padding-bottom: .3rem;
+
+  :is(h2, h3, h4, h5):not(.grid-entry-title) {
+    font-weight: $type-weight-semibold;
+    letter-spacing: $type-tracking-heading;
   }
-}
 
-.conum {
-  border: 1px solid;
-  border-radius: 100%;
-  display: inline-block;
-  font-style: normal;
-  line-height: 1.2;
-  text-align: center;
-  width: 1.25em;
-  height: 1.25em;
-  letter-spacing: -.25ex;
-  text-indent: -.25ex;
-  font-size: calc(13.5/var(--rem-base)*1rem);
-  font-family: var(--body-font-family);
-  margin-right: 1rem;
-}
-
-.conum[data-value]::after {
-  content:attr(data-value)
-}
-
-p {
-  code {
-    //background-color: #f8f8f8;
-    //padding: .2rem .5rem;
-    color: #f92672;//#6610f2; //#f92672;
+  h2:not(.grid-entry-title) {
+    font-size: $type-heading-2;
+    line-height: $type-leading-heading;
+    margin-top: $space-16;
+    margin-bottom: $space-4;
+    padding-bottom: .375rem;
+    border-bottom: $shape-border-width solid var(--theme-border);
   }
-}
 
-.ulist, .olist {
-  li {
-    p {
-      margin-bottom: .5rem;
-    }
-    &:last-of-type {
-      p {
-        margin-bottom: 0;
-      }
-    }
+  h3:not(.grid-entry-title) {
+    font-size: $type-heading-3;
+    line-height: $type-leading-heading;
+    margin-top: $space-12;
+    margin-bottom: $space-4;
   }
-}
 
-td {
-  b {
-    vertical-align: top;
+  h4:not(.grid-entry-title) {
+    font-size: $type-size-lg;
+    line-height: $type-leading-compact;
+    margin-top: $space-8;
+    margin-bottom: $space-3;
   }
-}
 
-.admonitionblock {
-  padding: 1rem;
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
-  border: 1px solid #e9ecef;
-  border-left-color: rgb(233, 236, 239);
-  border-radius: .4rem;
+  h5:not(.grid-entry-title) {
+    font-size: $type-size-base;
+    line-height: $type-leading-compact;
+    margin-top: $space-6;
+    margin-bottom: $space-3;
+  }
 
-  table {
-    margin-top: 2rem;
+  .docs-prose > h2:first-child:not(.grid-entry-title),
+  .docs-prose > section:first-child > h2:first-child:not(.grid-entry-title),
+  .api-reference > section:first-child:not(.api-operation) > h2:first-child {
+    margin-top: $space-6;
+  }
 
-    td.icon {
-      position: relative;
+  // Consecutive headings introduce a subsection, not a separate block of prose.
+  // HTML5s wraps each nested heading in its own section.
+  h2 + h3:not(.grid-entry-title),
+  h2 + section > h3:first-child:not(.grid-entry-title) {
+    margin-top: $space-4;
+  }
 
-      i {
-        position: absolute;
-        top: -30px;
-        text-decoration-style: double;
-      }
+  h3 + h4:not(.grid-entry-title),
+  h3 + section > h4:first-child:not(.grid-entry-title) {
+    margin-top: $space-3;
+  }
 
-      i[title]::after {
-        content:attr(title);
-        font-weight: bold;
-        font-style: normal;
-      }
+  h4 + h5:not(.grid-entry-title),
+  h4 + section > h5:first-child:not(.grid-entry-title) {
+    margin-top: $space-2;
+  }
 
-      i[title] {
-        &::after,&::before {
-          display: inline;
-        }
-      }
+  strong {
+    font-weight: $type-weight-semibold;
+  }
+
+  .image-block {
+    margin-block: var(--content-block-spacing);
+
+    > figcaption {
+      color: var(--theme-text-emphasis);
+      font-size: $type-size-sm;
+      line-height: $type-leading-normal;
     }
   }
+
+  .table-block {
+    margin-block: var(--content-block-spacing);
+
+    > table {
+      margin-bottom: 0;
+    }
+  }
 }
 
-.tip {
-  color: #0f5132;
-  border-color: #badbcc;
-  border-left-color: #0f5132;
-  border-left-width: .3rem;
+.example-block {
+  margin-block: var(--content-block-spacing, #{$space-4});
+  border-inline-start: 2 * $shape-border-width solid var(--theme-border);
+  padding-inline-start: $space-4;
+
+  > figcaption {
+    color: var(--theme-text-emphasis);
+    font-weight: $type-weight-semibold;
+    margin-bottom: $space-2;
+  }
 }
 
-.note {
-  color: #055160;
-  border-color: #b6effb;
-  border-left-color: #5bc0de;
-  border-left-width: .3rem;
+// Use the shared spacing scale for native lists without overriding component styles.
+:where(.docs-content) :is(ul, ol) {
+  padding-inline-start: $space-6;
 }
 
-.caution {
-  color: #664d03;
-  border-color: #ffecb5;
-  border-left-color: #f0ad4e;
-  border-left-width: .3rem;
+.docs-content :is(ul, ol) > li {
+  margin-bottom: $space-2;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  > p {
+    margin-bottom: $space-2;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Keep a property's description or a nested step close to its label.
+  &:has(> p + p) {
+    margin-bottom: $space-3;
+
+    > p:not(:last-child) {
+      margin-bottom: $space-1;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
 }
 
-.warning {
-  color: #842029;
-  border-color: #f5c2c7;
-  border-left-color: #d9534f;
-  border-left-width: .3rem;
-}
+// Explicitly marked procedures, not ordinary ordered lists or code callouts.
+.docs-content {
+  .steps > ol {
+    padding-inline-start: $space-10;
+  }
 
-doc-version-select {
-  .dropdown-item.current {
+  section.steps {
+    counter-reset: procedure-step;
+
+    > section {
+      counter-increment: procedure-step;
+      margin-inline-start: $space-10;
+
+      > :is(h2, h3, h4, h5):first-child {
+        margin-top: 0;
+      }
+
+      &::before {
+        content: counter(procedure-step);
+      }
+    }
+  }
+
+  .steps > ol > li {
+    &::marker {
+      color: transparent;
+    }
+
+    &::before {
+      content: counter(list-item) / "";
+    }
+  }
+
+  .steps > ol > li,
+  section.steps > section {
     position: relative;
-    padding-right: 1.5rem;
+    margin-bottom: $space-6;
 
-    &:after {
-      content: "✔";
-      position: absolute;
-      right: .5rem;
-      top: 50%;
-      transform: translateY(-50%);
+    &:last-child {
+      margin-bottom: 0;
     }
+
+    &::before {
+      position: absolute;
+      inset-inline-start: -$space-10;
+      inset-block-start: 0;
+      display: grid;
+      place-items: center;
+      inline-size: $space-6;
+      block-size: $space-6;
+      border-radius: 50%;
+      background-color: var(--theme-surface-hover);
+      color: var(--theme-text);
+      font-size: $type-size-sm;
+      font-weight: $type-weight-medium;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: calc(-#{$space-10} + #{$space-3} - #{$shape-border-width} / 2);
+      inset-block-start: $space-8;
+      inset-block-end: -$space-4;
+      inline-size: $shape-border-width;
+      background-color: var(--theme-border);
+    }
+
+    &:last-child::after {
+      inset-block-end: 0;
+    }
+  }
+}
+
+.admonition-block {
+  @extend .rounded;
+  --admonition-color: var(--theme-accent);
+  --admonition-bg: var(--theme-primary-subtle);
+  --admonition-border: var(--theme-primary-border);
+
+  position: relative;
+  margin-block: var(--content-block-spacing, #{$space-4});
+  padding: $space-3 $space-4 $space-3 $space-10;
+  font-size: $type-size-base;
+  line-height: $type-leading-normal;
+  color: var(--admonition-color);
+  background-color: var(--admonition-bg);
+  border: $shape-border-width solid var(--admonition-border);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+
+    &:hover,
+    &:focus-visible {
+      color: inherit;
+    }
+  }
+
+  code:not(pre code) {
+    color: inherit;
+  }
+
+  &::before {
+    content: "";
+    @include icon-mask;
+    position: absolute;
+    inset-inline-start: .875rem;
+    top: 1rem;
+    font-size: $type-size-base;
+    color: var(--admonition-color);
+  }
+
+  > .block-title {
+    @extend .fw-semibold;
+    margin: 0 0 .375rem;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--admonition-color);
+  }
+
+  > .block-title.label-only {
+    @include visually-hidden();
+  }
+
+  > p {
+    margin-bottom: $space-3;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  &.note {
+    @include icon-source("info");
+    --admonition-color: var(--theme-info-text);
+    --admonition-bg: var(--theme-info-surface);
+    --admonition-border: var(--theme-info-border);
+  }
+
+  &.tip {
+    @include icon-source("lightbulb");
+    --admonition-color: var(--theme-success-text);
+    --admonition-bg: var(--theme-success-surface);
+    --admonition-border: var(--theme-success-border);
+  }
+
+  &.caution {
+    @include icon-source("triangle-alert");
+    --admonition-color: var(--theme-warning-text);
+    --admonition-bg: var(--theme-warning-surface);
+    --admonition-border: var(--theme-warning-border);
+  }
+
+  &.warning,
+  &.important {
+    --admonition-color: var(--theme-danger-text);
+    --admonition-bg: var(--theme-danger-surface);
+    --admonition-border: var(--theme-danger-border);
+  }
+
+  &.warning {
+    @include icon-source("circle-alert");
+  }
+
+  &.important {
+    @include icon-source("shield-alert");
+  }
+}
+
+.reference-link {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: .25em;
+  font-size: .75em;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--theme-text);
+  opacity: 0;
+
+  // Touch devices cannot rely on hover to discover the links.
+  @media (hover: none) {
+    opacity: 1;
+  }
+
+  // Keep the link in the tab order, even when the heading is not hovered.
+  :is(h1, h2, h3, h4)[id]:hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--theme-accent);
+  }
+
+  &:focus-visible {
+    outline-color: currentColor;
+    outline-offset: $shape-focus-offset;
+  }
+}
+
+.docs-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.docs-prose {
+  margin-top: $space-4;
+}
+
+.docs-last-updated {
+  font-size: $type-size-2xs;
+  padding-bottom: $space-4;
+}
+
+.docs-intro {
+  grid-area: intro;
+  padding-top: var(--docs-intro-top);
+}
+
+.docs-content {
+  grid-area: content;
+  min-width: 0;
+  padding-bottom: $space-4;
+}
+
+.api-reference {
+  .api-operation {
+    margin: $space-12 0;
+
+    &:has(> h2) {
+      margin-top: $space-16;
+    }
+
+    &:first-child:has(> h2) {
+      margin-top: $space-6;
+    }
+  }
+
+  h2 + .api-operation:has(> h3) {
+    margin-top: $space-4;
+  }
+
+  .api-operation__title:not(.grid-entry-title) {
+    margin: 0 0 $space-4;
+  }
+
+  .api-operation__section-label {
+    color: var(--theme-text-emphasis);
+    margin: $space-8 0 $space-3;
+    font-size: $type-size-lg;
+    font-weight: $type-weight-semibold;
+    line-height: $type-leading-compact;
+  }
+
+  .api-operation__endpoint {
+    padding: .375rem .625rem;
+    background-color: var(--theme-surface-muted);
+    border: $shape-border-width solid var(--theme-border);
+    border-radius: $shape-radius;
+  }
+
+  .api-definition-list > li {
+    margin-bottom: $space-4;
+
+    > p {
+      margin-bottom: $space-2;
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .api-example {
+    margin-top: $space-4;
+  }
+}
+
+.docs-content details summary {
+  cursor: pointer;
+}
+
+// Short CommonMark descriptions are rendered without a <p>; give them the
+// same spacing as the plain-text descriptions of Docs and Guides.
+.docs-description {
+  margin-bottom: $space-4;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+html, body {
+  overscroll-behavior-y: none;
+}
+
+@include media-breakpoint-up(md) {
+  .docs-layout {
+    --docs-column-gap: #{$space-6};
+    display: grid;
+    grid-template-areas: "sidebar main";
+    grid-template-columns: minmax(13rem, 2fr) minmax(0, 9fr);
+    column-gap: var(--docs-column-gap);
+  }
+
+  .docs-main {
+    display: grid;
+    grid-template-areas:
+          "intro"
+          "content";
+    grid-template-rows: auto;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .docs-main {
+    display: grid;
+    grid-template-areas:
+          "intro   toc"
+          "content toc";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 1fr);
+    column-gap: var(--docs-column-gap);
+  }
+
+  .docs-main--no-toc {
+    grid-template-areas:
+          "intro"
+          "content";
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include media-breakpoint-up(xl) {
+  .docs-layout {
+    --docs-column-gap: #{$space-10};
   }
 }

@@ -1,0 +1,16 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- $layout := .Get "layout" -}}
+{{- if and $layout (ne $layout "stacked") -}}
+    {{- errorf "gridentry: layout must be stacked at %s" .Position -}}
+{{- end -}}
+{{ if .Parent }}++++{{ end }}
+<div class="layout-grid-entry{{ if and (.Get "title") (.Get "icon") }} layout-grid-entry--with-icon{{ end }}{{ if eq $layout "stacked" }} d-flex flex-column{{ end }} {{ .Get "class" }}">
+    {{ with .Get "title" }}
+    <h3 class="grid-entry-title text-body-emphasis">
+        {{ with $.Get "icon" }}<span class="theme-icon text-accent" data-icon="{{ . }}" aria-hidden="true"></span>{{ end }}
+        <span>{{ . }}</span>
+    </h3>
+    {{ end }}
+    {{ .Inner }}
+</div>
+{{ if .Parent }}++++{{ end }}

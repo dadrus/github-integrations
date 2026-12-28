@@ -1,0 +1,42 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }}{{ if and .IsSection .Parent (not .Parent.IsHome) }} Overview{{ end }} – {{ if not .IsHome }}{{ .Site.Title }} {{ end }}{{ .Site.Params.version }}</title>
+  {{- $description := partial "documentation/plain-description.html" . -}}
+  {{- if and (not $description) .IsPage -}}
+    {{- $description = .Summary | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 180 -}}
+  {{- end -}}
+  {{- $description = default .Site.Params.description ($description | replaceRE `\s+` " " | strings.TrimSpace) }}
+  <meta name="description" content="{{ $description }}">
+  {{- if ne .Kind "404" }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ partial "opengraph.html" . }}
+  {{ partial "shell/breadcrumb-list.html" . }}
+  {{- end }}
+  {{- if or (eq .Kind "404") .Site.Params.noindex }}
+  <meta name="robots" content="noindex, follow">
+  {{- else }}
+  <meta name="robots" content="index, follow">
+  {{- end }}
+  <meta name="dc.relation" content="{{ .Site.BaseURL }}" />
+
+  {{- range slice "fonts/**" "icons/**" -}}
+    {{- range resources.Match . -}}
+      {{- $asset := resources.Copy (printf "css/%s" .Name) . -}}
+      {{- $asset.Publish -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $options := dict
+    "targetPath" "css/styles.css"
+    "outputStyle" "compressed"
+    "transpiler" "dartsass"
+    "includePaths" (slice "node_modules")
+  -}}
+  {{- $themeInit := resources.Get "js/theme-init.js" | js.Build (dict "minify" true) -}}
+  <script src="{{ $themeInit.RelPermalink }}"></script>
+  {{- $style := resources.Get "sass/main.scss" | css.Sass $options | minify -}}
+  <link rel="stylesheet" href="{{ $style.RelPermalink }}" media="screen">
+
+  <link rel="icon" type="image/svg+xml" href="{{ (resources.Get "brand/heimdall.svg").RelPermalink }}">
+
+</head>

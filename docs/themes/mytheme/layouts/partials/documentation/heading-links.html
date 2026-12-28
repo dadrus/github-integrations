@@ -1,0 +1,9 @@
+{{- /* Add links to ID-bearing headings in the rendered content only, leaving
+       the original content, table of contents and search data untouched. */ -}}
+{{- $content := string . -}}
+{{- range findRESubmatch `(?is)(<h[1-4]\b[^>]*\sid="([^"]+)"[^>]*>.*?)(</h[1-4]\s*>)` $content -}}
+  {{- $link := partial "documentation/heading-link.html" (htmlUnescape (index . 2)) -}}
+  {{- $heading := printf "%s%s%s" (index . 1) $link (index . 3) -}}
+  {{- $content = replace $content (index . 0) $heading 1 -}}
+{{- end -}}
+{{- $content | safeHTML -}}

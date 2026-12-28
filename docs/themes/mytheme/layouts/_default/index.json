@@ -1,0 +1,2 @@
+{{- $search := partialCached "search/index-data.html" .Site -}}
+{{- $search.index | jsonify -}}

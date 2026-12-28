@@ -1,0 +1,9 @@
+{{- define "main" -}}
+  {{- $lastUpdated := false -}}
+  {{- with .GitInfo }}{{ $lastUpdated = .AuthorDate }}{{ end -}}
+  {{- partial "documentation/page.html" (dict "page" . "lastUpdated" $lastUpdated "content" .Content "toc" .TableOfContents) -}}
+{{- end -}}
+
+{{- define "mobile-toc" -}}
+  {{- partial "navigation/mobile-toc.html" .TableOfContents -}}
+{{- end -}}

@@ -1,0 +1,11 @@
+{{- /* Return pages in the same depth-first order as the sidebar menu. */ -}}
+{{- $pages := slice -}}
+{{- range . -}}
+  {{- with .Page -}}
+    {{- $pages = $pages | append . -}}
+  {{- end -}}
+  {{- with .Children -}}
+    {{- $pages = $pages | append (partial "navigation/menu-pages.html" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages -}}

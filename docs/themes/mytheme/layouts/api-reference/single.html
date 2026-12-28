@@ -1,0 +1,12 @@
+{{- define "main" -}}
+  {{- /* Generated pages inherit GitInfo from the adapter, not the API specification. */ -}}
+  {{- partial "documentation/page.html" (dict
+    "page" .
+    "content" .Content
+    "toc" (partial "openapi/toc.html" .)
+  ) -}}
+{{- end -}}
+
+{{- define "mobile-toc" -}}
+  {{- partial "navigation/mobile-toc.html" (partial "openapi/toc.html" .) -}}
+{{- end -}}

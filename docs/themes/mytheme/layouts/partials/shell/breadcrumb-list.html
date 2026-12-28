@@ -1,0 +1,12 @@
+{{- $pages := .Ancestors.Reverse | append . -}}
+{{- if ge (len $pages) 2 -}}
+  {{- $items := slice -}}
+  {{- range $index, $page := $pages -}}
+    {{- $name := $page.LinkTitle -}}
+    {{- if $page.IsHome -}}
+      {{- $name = $page.Site.Title -}}
+    {{- end -}}
+    {{- $items = append (dict "@type" "ListItem" "position" (add $index 1) "name" (strings.TrimSpace $name) "item" $page.Permalink) $items -}}
+  {{- end }}
+  <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items | jsonify | safeJS }}</script>
+{{- end -}}

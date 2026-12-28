@@ -1,0 +1,10 @@
+{{- $remaining := .pages.ByWeight -}}
+{{- $ordered := slice -}}
+{{- with .page.Params.sidebar_menu -}}
+  {{- range partial "navigation/menu-pages.html" (index site.Menus .) -}}
+    {{- $ordered = $ordered | append (where $remaining "RelPermalink" .RelPermalink) -}}
+    {{- $remaining = where $remaining "RelPermalink" "ne" .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- /* The menu controls order, not inclusion. Keep pages without menu entries. */ -}}
+{{- return ($ordered | append $remaining) -}}

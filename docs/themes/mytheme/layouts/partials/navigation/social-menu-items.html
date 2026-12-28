@@ -1,0 +1,8 @@
+{{ range .ByWeight }}
+<li class="nav-item">
+  <a class="nav-link social-link d-flex align-items-center justify-content-between justify-content-md-center" href="{{ .URL }}" aria-label="{{ .Name }}">
+    <span{{ if .Params.icon }} class="d-md-none"{{ end }}>{{ .Name }}</span>
+    {{ with .Params.icon }}<span class="theme-icon" data-icon="{{ . }}" aria-hidden="true"></span>{{ end }}
+  </a>
+</li>
+{{ end }}

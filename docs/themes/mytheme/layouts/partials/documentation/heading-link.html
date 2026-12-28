@@ -1,0 +1,3 @@
+{{- $fragment := replace (urlquery .) "+" "%20" -}}
+<a class="reference-link" href="{{ printf "#%s" $fragment }}" aria-label="Link to this section">#</a>
+{{- /* No trailing whitespace within the heading. */ -}}

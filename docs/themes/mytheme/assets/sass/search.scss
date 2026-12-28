@@ -1,0 +1,105 @@
+// Documentation search dialog and controls.
+// On larger screens, the search trigger resembles an input field.
+@include media-breakpoint-up(md) {
+  .site-header .search-control {
+    --bs-btn-color: var(--theme-text-muted);
+    --bs-btn-border-color: var(--theme-border-control);
+    --bs-btn-hover-color: var(--theme-text-muted);
+    --bs-btn-hover-bg: var(--theme-surface-muted);
+    --bs-btn-hover-border-color: var(--theme-text-muted);
+    --bs-btn-active-color: var(--theme-text-muted);
+    --bs-btn-active-bg: var(--theme-surface-hover);
+    --bs-btn-active-border-color: var(--theme-border-control);
+
+    width: clamp(9rem, 16vw, 12rem);
+    height: 2.25rem;
+    padding: $space-1 $space-2;
+
+    .search-shortcut {
+      flex-shrink: 0;
+      font-size: $type-size-2xs;
+      font-weight: $type-weight-medium;
+    }
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .site-header .search-control {
+    margin-inline-end: $space-2;
+  }
+}
+
+// Reserve the control's space during initialization to avoid a header jump.
+html:not(.search-ready) .search-control {
+  visibility: hidden;
+}
+
+@media (scripting: none) {
+  .search-control {
+    display: none !important;
+  }
+}
+
+.search-results .list-group-item-action.search-result-active {
+  background-color: var(--theme-surface-hover);
+  box-shadow: inset 3px 0 0 var(--theme-accent);
+}
+
+.docs-search-footer {
+  justify-content: center;
+  gap: $space-6;
+  color: var(--theme-text-muted);
+  font-size: $type-size-sm;
+
+  &__item, &__keys {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+  }
+
+  kbd {
+    min-width: 1.5rem;
+    text-align: center;
+    padding: .125rem .375rem;
+    color: inherit;
+    background: var(--theme-surface-muted);
+    border: $shape-border-width solid var(--theme-border);
+    border-radius: $shape-radius-small;
+    font-size: $type-size-2xs;
+  }
+}
+
+doc-search {
+  // Position the dialog, not the fixed overlay. Bootstrap keeps its body scrollable.
+  .modal-dialog {
+    --search-dialog-top: clamp(var(--bs-modal-margin), 12dvh, 7rem);
+    margin-top: var(--search-dialog-top);
+    height: calc(100dvh - var(--search-dialog-top) - var(--bs-modal-margin));
+  }
+
+  .modal-body {
+    min-height: min(25dvh, 12rem);
+    max-height: 60dvh;
+
+    @media (max-height: 30rem) {
+      min-height: 0;
+    }
+  }
+}
+
+// Treat the icon and search input as one visual control.
+.search-field {
+  min-width: 0;
+
+  .theme-icon {
+    font-size: $type-size-base;
+  }
+
+  &:focus-within {
+    outline: $shape-focus-width solid var(--theme-accent);
+
+    .search-bar:focus-visible {
+      outline: none;
+    }
+  }
+}
