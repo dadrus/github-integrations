@@ -10,7 +10,7 @@ ARG ASCIIDOCTOR_VERSION=2.0.26
 # renovate: datasource=rubygems depName=asciidoctor-html5s
 ARG ASCIIDOCTOR_HTML5S_VERSION=0.5.1
 # renovate: datasource=rubygems depName=rouge
-ARG ROUGE_VERSION=4.7.0
+ARG ROUGE_VERSION=5.1.0
 # renovate: datasource=rubygems depName=logger
 ARG LOGGER_VERSION=1.7.0
 ARG TARGETARCH
