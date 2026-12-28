@@ -46,7 +46,7 @@ env:
   # renovate: datasource=github-releases depName=CycloneDX/cyclonedx-gomod
   CYCLONEDX_GOMOD_VERSION: "v1.12.0"
   # renovate: datasource=github-releases depName=oras-project/oras extractVersion=^v?(?<version>.+)$
-  ORAS_VERSION: "1.3.6"
+  ORAS_VERSION: "1.5.0"
 
 jobs:
   lint:
