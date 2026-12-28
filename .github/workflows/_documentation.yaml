@@ -39,7 +39,7 @@ env:
   # renovate: datasource=rubygems depName=asciidoctor-html5s
   ASCIIDOCTOR_HTML5S_VERSION: "0.5.1"
   # renovate: datasource=rubygems depName=rouge
-  ROUGE_VERSION: "4.7.0"
+  ROUGE_VERSION: "5.1.0"
   DOCUMENTATION_URL: "https://dadrus.github.io/github-integrations/"
   DOCUMENTATION_VERSION: ${{ inputs.task == 'release' && inputs.release_version || 'dev' }}
 
