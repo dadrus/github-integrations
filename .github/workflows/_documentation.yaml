@@ -31,7 +31,7 @@ env:
   # renovate: datasource=ruby-version depName=ruby versioning=semver-coerced extractVersion=^(?<version>\d+\.\d+)\.\d+$
   RUBY_VERSION: "4.1"
   # renovate: datasource=github-releases depName=gohugoio/hugo extractVersion=^v?(?<version>.+)$
-  HUGO_VERSION: "0.170.0"
+  HUGO_VERSION: "0.173.2"
   # renovate: datasource=github-releases depName=sass/dart-sass
   DART_SASS_VERSION: "1.108.2"
   # renovate: datasource=rubygems depName=asciidoctor
