@@ -10,7 +10,7 @@ env:
   # renovate: datasource=github-releases depName=CycloneDX/cyclonedx-gomod
   CYCLONEDX_GOMOD_VERSION: "v1.9.0"
   # renovate: datasource=github-releases depName=goreleaser/goreleaser
-  GORELEASER_VERSION: "v2.20.6"
+  GORELEASER_VERSION: "v2.20.7"
 
 permissions: {}
 
