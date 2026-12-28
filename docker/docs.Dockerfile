@@ -2,7 +2,7 @@ FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c
 LABEL maintainer=dadrus@gmx.de
 
 # renovate: datasource=github-releases depName=gohugoio/hugo extractVersion=^v?(?<version>.+)$
-ARG HUGO_VERSION=0.170.0
+ARG HUGO_VERSION=0.173.2
 # renovate: datasource=github-releases depName=sass/dart-sass
 ARG DART_SASS_VERSION=1.108.2
 # renovate: datasource=rubygems depName=asciidoctor
