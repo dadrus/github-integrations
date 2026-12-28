@@ -1,0 +1,22 @@
+{{- $_hugo_config := `{ "version": 1 }` -}}
+{{- if not .Parent -}}
+    {{- errorf "tab: must be nested inside tabs at %s" .Position -}}
+{{- else if ne .Parent.Name "tabs" -}}
+    {{- errorf "tab: must be nested inside tabs at %s" .Position -}}
+{{- end -}}
+{{- $title := .Get "title" -}}
+{{- if not $title -}}
+    {{- errorf "tab: title is required at %s" .Position -}}
+{{- end -}}
+{{- $index := .Parent.Store.Get "count" | default 0 -}}
+{{- .Parent.Store.Set "count" (add $index 1) -}}
+{{- $id := printf "tabs-%s" (md5 (printf "%v" .Parent.Position)) -}}
+{{ if .Parent }}++++{{ end }}
+<input type="radio" class="visually-hidden content-tab-choice" name="{{ $id }}" id="{{ $id }}-tab-{{ $index }}"
+       aria-controls="{{ $id }}-panel-{{ $index }}"{{ if eq $index 0 }} checked{{ end }}>
+<label id="{{ $id }}-label-{{ $index }}" for="{{ $id }}-tab-{{ $index }}">{{ $title }}</label>
+<div class="content-tab-panel order-last w-100 mt-2" id="{{ $id }}-panel-{{ $index }}"
+     role="region" aria-labelledby="{{ $id }}-label-{{ $index }}" tabindex="0">
+    {{ .Inner }}
+</div>
+{{ if .Parent }}++++{{ end }}

@@ -1,0 +1,5 @@
+{{- $description := "" -}}
+{{- with .Description -}}
+  {{- $description = $.RenderString (dict "markup" "markdown") . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- end -}}
+{{- return $description -}}

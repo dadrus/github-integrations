@@ -1,15 +1,15 @@
 {
-  "name": "heimdall-docs",
+  "name": "github-integrations-docs",
   "version": "1.0.0",
-  "description": "Heimdall documentation",
-  "main": "index.html",
+  "description": "GitHub Integrations documentation",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "hugo serve -D --logLevel debug --noHTTPCache --disableFastRender -d /tmp/github-integrations-docs",
+    "build": "hugo --minify -d ./public"
   },
   "author": "",
   "license": "Apache 2.0",
   "dependencies": {
-    "bootstrap": "^5.2.0-beta1",
-    "bootstrap-icons": "^1.8.3"
+    "bootstrap": "^5.3.0",
+    "hugo-flexsearch": "1.0.2"
   }
 }

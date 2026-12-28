@@ -1,0 +1,201 @@
+// Keep the code marker and its explanation visually identifiable as a pair.
+.conum,
+.callout-list > li::before {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background-color: var(--theme-code-callout-surface);
+  color: var(--theme-highlight-text);
+  font: #{$type-weight-semibold} #{$type-size-2xs} / 1.25rem $type-font-family-sans;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.callout-list {
+  margin-block: var(--content-block-spacing, #{$space-4});
+  // The 1.25rem marker and an 8px gap share the same list indentation.
+  padding-inline-start: $space-4 + $space-3;
+
+  > li {
+    position: relative;
+
+    &::marker {
+      content: "";
+    }
+
+    &::before {
+      content: counter(list-item);
+      position: absolute;
+      inset-inline-start: -($space-4 + $space-3);
+      top: .25rem;
+    }
+  }
+}
+
+code {
+  font-size: $type-inline-code;
+  font-family: $type-font-family-mono;
+  color: var(--theme-text);
+  overflow-wrap: break-word;
+}
+
+// Inline code uses the same appearance in paragraphs, lists and tables,
+// including links, without affecting source code blocks.
+:where(p, li, td, th, dt, dd) code:not(pre code) {
+  background-color: var(--theme-code-surface);
+  border-radius: $shape-radius-small;
+  padding: .125rem .25em;
+}
+
+// Shared code block presentation for all page types.
+pre {
+  border-radius: $shape-radius;
+  padding: $space-3;
+  margin-block: var(--content-block-spacing, #{$space-4});
+  background-color: var(--theme-code-surface);
+  color: var(--theme-text);
+  border: $shape-border-width solid var(--theme-code-border);
+  font-family: $type-font-family-mono;
+  font-size: $type-size-sm;
+  line-height: $type-leading-normal;
+  overflow-x: auto;
+
+  code {
+    display: block;
+    font-size: inherit;
+    max-width: none;
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+}
+
+.highlight {
+  border-radius: $shape-radius;
+
+  code {
+    border: none;
+    color: inherit;
+  }
+}
+
+// The script adds this wrapper for copying and for previews of long code blocks.
+// Without JavaScript, all preformatted content stays fully visible.
+.code-block {
+  position: relative;
+  margin-block: var(--content-block-spacing, #{$space-4});
+  border-radius: $shape-radius;
+  background-color: var(--theme-code-surface);
+  border: $shape-border-width solid var(--theme-code-border);
+  overflow: hidden;
+
+  .code-block__viewport {
+    min-width: 0;
+
+    > pre,
+    > .highlight pre {
+      margin-block: 0;
+      border-radius: 0;
+      border: 0;
+    }
+
+    > .highlight {
+      border-radius: 0;
+    }
+  }
+
+  // Keep the action outside the horizontal scrolling area, so it never covers code.
+  &:has(> .code-block__copy) .code-block__viewport {
+    margin-inline-end: $space-12;
+  }
+
+  .code-block__copy {
+    position: absolute;
+    inset-block-start: $space-2;
+    inset-inline-end: $space-2;
+    display: grid;
+    place-items: center;
+    inline-size: $space-8;
+    block-size: $space-8;
+    padding: 0;
+    border: 0;
+    border-radius: $shape-radius;
+    background: transparent;
+    color: var(--theme-text-muted);
+    font-size: $type-size-base;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      @include icon-source("copy");
+      @include icon-mask;
+    }
+
+    &:hover {
+      background-color: var(--theme-surface-hover);
+      color: var(--theme-text-emphasis);
+    }
+
+    &[data-state="copied"] {
+      color: var(--theme-success-text);
+
+      &::before {
+        @include icon-source("check");
+      }
+    }
+
+    &[data-state="failed"] {
+      color: var(--theme-danger-text);
+
+      &::before {
+        @include icon-source("x");
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: -$shape-focus-offset;
+    }
+  }
+
+  &.code-block--collapsed .code-block__viewport {
+    max-height: var(--code-preview-height);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+  }
+
+  .code-block__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    width: 100%;
+    padding: .55rem $space-4 .7rem;
+    border: 0;
+    background: transparent;
+    color: var(--theme-text-muted);
+    font-size: $type-size-sm;
+    font-weight: $type-weight-medium;
+    line-height: $type-leading-compact;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      @include icon-source("chevron-down");
+      @include icon-mask;
+    }
+
+    &:hover {
+      background-color: var(--theme-surface-hover);
+    }
+
+    &:focus-visible {
+      outline-offset: -$shape-focus-offset;
+    }
+  }
+
+  &:not(.code-block--collapsed) .code-block__toggle::before {
+    transform: rotate(180deg);
+  }
+}

@@ -1,15 +1,14 @@
-baseURL: https://dadrus.github.io/
-languageCode: en-us
-title: Test
+baseURL: https://dadrus.github.io/github-integrations/dev/
+locale: en-us
+title: GitHub Integrations
 theme: mytheme
-relativeURLS: true
 sectionPagesMenu: main
 enableGitInfo: true
 
 security:
   enableInlineShortcodes: false
   exec:
-    allow: ['asciidoctor', 'git']
+    allow: ['asciidoctor', 'git', 'sass']
     osEnv: ['(?i)^(PATH|PATHEXT|APPDATA|TMP|TEMP|TERM|GEM_PATH)$']
 
   funcs:
@@ -20,9 +19,13 @@ security:
     urls: ['.*']
 
 markup:
+  goldmark:
+    renderHooks:
+      link:
+        useEmbedded: always
   asciidocExt:
-    extensions: ['asciidoctor-diagram', 'asciidoctor-html5s']
-    backend: html5
+    extensions: ['asciidoctor-html5s']
+    backend: html5s
     trace: true
     verbose: true
     workingFolderCurrent: true
@@ -30,33 +33,41 @@ markup:
       source-highlighter: rouge
       icons: font
 
+disableKinds: [taxonomy, term]
+
 outputs:
-  home:
-    - html
-    - rss
-    - json
-  page:
-    - html
-    - rss
-    - json
-  section:
-    - html
-    - rss
-    - json
+  home: [html, json]
+  page: [html]
+  section: [html]
 
 menu:
   main:
     - identifier: docs
-      title: Docs
-      url: docs/welcome
+      name: Docs
+      pageRef: /docs/welcome
+      params:
+        active_root: /docs
       weight: 100
-    - identifier: api
-      title: API
-      url: docs/api/
-      weight: 200
-    - identifier: get_started
-      title: Getting Started
-      weight: 300
+
+  social:
+    - name: GitHub
+      url: https://github.com/dadrus/github-integrations
+      weight: 20
+      params:
+        icon: github
+
+# Layout and navigation assignments belong to the documentation project.
+cascade:
+  - type: documentation
+    params:
+      sidebar_menu: docs
+    target:
+      path: '/docs{,/**}'
+  - type: api-reference
+    params:
+      sidebar_menu: openapi
+    target:
+      path: '/openapi{,/**}'
 
 frontmatter:
   date:
@@ -69,31 +80,24 @@ frontmatter:
     - ':default'
 
 params:
-  copyright: 2022-2024 © Heimdall Project Authors. All rights reserved.
-  version: x-current-version
+  copyright: 2022-2026 © GitHub Integrations Project Authors. All rights reserved.
+  version: dev
+  image_tag: dev
+  release_tag: "<release-version>"
+  chart_version: "<chart-version>"
+  source_ref: main
+  go_version: see go.mod
+  noindex: true
   license:
     name: Apache 2.0
-    url: https://github.com/dadrus/heimdall/blob/master/LICENSE
+    url: https://github.com/dadrus/github-integrations/blob/main/LICENSE
   author: Dimitrij Drus
-  description: An open source Identity Aware Proxy and an Access Control Decision service for cloud native applications
-  github:
-    user: dadrus
-    project: heimdall
-  community:
-    title: Discord
-    url: https://discord.gg/qQgg8xKuyb
-  version_file: /heimdall/data.json
-  search_index_file: /heimdall/x-current-version/index.json
-  path_prefix: /heimdall/x-current-version
-  docs_entry_point: /docs/getting_started/discover_heimdall.adoc
+  description: A playground for testing GitHub workflows and documentation publishing
+  version_file: /github-integrations/data.json
 
 module:
   mounts:
-    - source: versions
-      target: static
+    - source: assets
+      target: assets
     - source: openapi
-      target: static
-    - source: node_modules/bootstrap/dist/js/bootstrap.bundle.js
-      target: assets/js/bootstrap.bundle.js
-    - source: node_modules/bootstrap-icons/font/fonts
-      target: static/css/fonts
+      target: assets/openapi

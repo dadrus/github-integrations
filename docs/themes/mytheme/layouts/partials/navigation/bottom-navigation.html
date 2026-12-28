@@ -1,0 +1,23 @@
+{{- $page := . -}}
+{{- with $page.Params.sidebar_menu -}}
+{{- $pages := where site.RegularPages "Params.sidebar_menu" . -}}
+{{- $previous := $pages.Next $page -}}
+{{- $next := $pages.Prev $page -}}
+{{- if and $page.IsPage (or $previous $next) -}}
+<hr>
+<div class="docs-bottom-navigation">
+  {{ with $previous }}
+  <a href="{{ .RelPermalink }}" class="docs-bottom-navigation__link fw-medium link-body-emphasis link-underline-opacity-0">
+    <span class="theme-icon" data-icon="chevron-left" aria-hidden="true"></span>
+    <span class="docs-bottom-navigation__text">{{ .Title }}</span>
+  </a>
+  {{ end }}
+  {{ with $next }}
+  <a class="docs-bottom-navigation__link docs-bottom-navigation__link--next fw-medium link-body-emphasis link-underline-opacity-0" href="{{ .RelPermalink }}">
+    <span class="docs-bottom-navigation__text">{{ .Title }}</span>
+    <span class="theme-icon" data-icon="chevron-right" aria-hidden="true"></span>
+  </a>
+  {{ end }}
+</div>
+{{- end -}}
+{{- end -}}

@@ -1,0 +1,80 @@
+name: Container Build
+description: Build GitHub Integrations container images and optionally publish them to Docker Hub and GHCR
+author: dadrus
+inputs:
+  version:
+    description: GitHub Integrations version embedded in the binary
+    required: true
+  push:
+    description: Publish images to both registries
+    required: false
+    default: "false"
+  image_version:
+    description: OCI image version metadata
+    required: false
+  tag:
+    description: Image tag
+    required: false
+    default: local
+  alias:
+    description: Additional image tag for publication
+    required: false
+outputs:
+  dockerhub_image_digest:
+    description: Manifest digest of the Docker Hub image
+    value: ${{ steps.dockerhub-image.outputs.digest }}
+  ghcr_image_digest:
+    description: Manifest digest of the published GHCR image
+    value: ${{ steps.ghcr-image.outputs.digest }}
+runs:
+  using: composite
+  steps:
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+    - name: Collect image metadata
+      if: inputs.push == 'true'
+      id: meta
+      uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+      env:
+        DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
+        OCI_METADATA: |
+          org.opencontainers.image.version=${{ inputs.image_version }}
+          org.opencontainers.image.url=https://dadrus.github.io/github-integrations/
+          org.opencontainers.image.documentation=https://dadrus.github.io/github-integrations/
+      with:
+        images: |
+          ${{ github.repository }}
+          ghcr.io/${{ github.repository }}
+        labels: ${{ env.OCI_METADATA }}
+        annotations: ${{ env.OCI_METADATA }}
+    - name: Build container image (DockerHub)
+      id: dockerhub-image
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        file: ./docker/Dockerfile
+        platforms: linux/amd64,linux/arm64,linux/arm
+        push: ${{ inputs.push == 'true' }}
+        build-args: VERSION=${{ inputs.version }}
+        labels: ${{ steps.meta.outputs.labels }}
+        annotations: ${{ steps.meta.outputs.annotations }}
+        tags: |
+          ${{ inputs.push == 'true' && inputs.alias != '' && format('{0}:{1}', github.repository, inputs.alias) || '' }}
+          ${{ github.repository }}:${{ inputs.tag }}
+    - name: Build container image (GHCR)
+      if: inputs.push == 'true'
+      id: ghcr-image
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        file: ./docker/Dockerfile
+        platforms: linux/amd64,linux/arm64,linux/arm
+        push: true
+        build-args: VERSION=${{ inputs.version }}
+        labels: ${{ steps.meta.outputs.labels }}
+        annotations: ${{ steps.meta.outputs.annotations }}
+        tags: |
+          ${{ inputs.alias != '' && format('ghcr.io/{0}:{1}', github.repository, inputs.alias) || '' }}
+          ghcr.io/${{ github.repository }}:${{ inputs.tag }}
