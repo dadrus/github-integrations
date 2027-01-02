@@ -1,5 +1,5 @@
 services:
   github-integrations:
-    image: ghcr.io/dadrus/github-integrations:0.61.1-alpha # x-release-please-version
+    image: ghcr.io/dadrus/github-integrations:0.62.0-alpha # x-release-please-version
   github-integrations-dev:
     image: ghcr.io/dadrus/github-integrations:dev # x-release-please-version
