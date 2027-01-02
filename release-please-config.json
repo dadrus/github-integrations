@@ -11,6 +11,17 @@
     { "type": "deps", "section": "Dependencies", "hidden": false }
   ],
   "packages": {
-    ".": {}
+    ".": {
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "examples/docker-compose/docker-compose.yaml"
+        },
+        {
+          "type": "generic",
+          "path": "examples/kubernetes/modules/github-integrations/helm/values.yaml"
+        }
+      ]
+    }
   }
 }
