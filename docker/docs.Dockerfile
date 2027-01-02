@@ -2,15 +2,15 @@ FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c
 LABEL maintainer=dadrus@gmx.de
 
 # renovate: datasource=github-releases depName=gohugoio/hugo extractVersion=^v?(?<version>.+)$
-ARG HUGO_VERSION=0.170.0
+ARG HUGO_VERSION=0.174.0
 # renovate: datasource=github-releases depName=sass/dart-sass
-ARG DART_SASS_VERSION=1.108.2
+ARG DART_SASS_VERSION=1.109.0
 # renovate: datasource=rubygems depName=asciidoctor
 ARG ASCIIDOCTOR_VERSION=2.0.26
 # renovate: datasource=rubygems depName=asciidoctor-html5s
 ARG ASCIIDOCTOR_HTML5S_VERSION=0.5.1
 # renovate: datasource=rubygems depName=rouge
-ARG ROUGE_VERSION=4.7.0
+ARG ROUGE_VERSION=5.1.0
 # renovate: datasource=rubygems depName=logger
 ARG LOGGER_VERSION=1.7.0
 ARG TARGETARCH

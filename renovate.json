@@ -16,6 +16,11 @@
         "golang"
       ],
       "semanticCommitType": "deps"
+    },
+    {
+      "description": "Stay on Dart Sass 1.x until migration to Bootstrap 6",
+      "matchPackageNames": ["sass/dart-sass"],
+      "allowedVersions": "/^v?1\\./"
     }
   ],
   "configMigration": true,
