@@ -11,7 +11,7 @@ LABEL maintainer=dadrus@gmx.de
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # hadolint ignore=DL3008
-RUN apt-get update & apt-get -y --no-install-recommends install tzdata
+RUN apt-get update && apt-get -y --no-install-recommends install tzdata
 RUN useradd -l -M -U -s "/usr/sbin/nologin" -d "/nonexistent" -u 10001 ${USER}
 
 WORKDIR /build
