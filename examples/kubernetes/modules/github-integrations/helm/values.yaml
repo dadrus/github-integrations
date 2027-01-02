@@ -1,4 +1,4 @@
 image:
   repository: ghcr.io/dadrus/github-integrations
-  tag: 0.61.1-alpha # x-release-please-version
+  tag: 0.62.0-alpha # x-release-please-version
   pullPolicy: IfNotPresent
