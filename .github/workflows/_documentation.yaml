@@ -27,19 +27,20 @@ on:
 
 env:
   # renovate: datasource=node-version depName=node
-  NODE_VERSION: "24.8.0"
+  NODE_VERSION: "26.15.1"
   # renovate: datasource=ruby-version depName=ruby versioning=semver-coerced extractVersion=^(?<version>\d+\.\d+)\.\d+$
-  RUBY_VERSION: "3.4"
+  RUBY_VERSION: "4.1"
   # renovate: datasource=github-releases depName=gohugoio/hugo extractVersion=^v?(?<version>.+)$
-  HUGO_VERSION: "0.170.0"
+  HUGO_VERSION: "0.174.0"
   # renovate: datasource=github-releases depName=sass/dart-sass
-  DART_SASS_VERSION: "1.108.2"
+  DART_SASS_VERSION: "1.109.0"
   # renovate: datasource=rubygems depName=asciidoctor
   ASCIIDOCTOR_VERSION: "2.0.26"
   # renovate: datasource=rubygems depName=asciidoctor-html5s
   ASCIIDOCTOR_HTML5S_VERSION: "0.5.1"
   # renovate: datasource=rubygems depName=rouge
-  ROUGE_VERSION: "4.7.0"
+  ROUGE_VERSION: "5.1.0"
+
   DOCUMENTATION_URL: "https://dadrus.github.io/github-integrations/"
   DOCUMENTATION_VERSION: ${{ inputs.task == 'release' && inputs.release_version || 'dev' }}
 

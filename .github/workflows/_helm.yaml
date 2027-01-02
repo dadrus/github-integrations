@@ -35,13 +35,14 @@ env:
   # renovate: datasource=github-releases depName=sigstore/cosign
   COSIGN_VERSION: "v3.1.7"
   # renovate: datasource=github-releases depName=helm/helm extractVersion=^v?(?<version>.+)$
-  HELM_VERSION: "3.18.5"
-  # renovate: datasource=github-releases depName=helm-unittest/helm-unittest
-  HELM_UNITTEST_VERSION: "v1.0.0"
+  HELM_VERSION: "4.3.3"
+  # renovate: datasource=github-releases depName=helm-unittest/helm-unittest extractVersion=^v?(?<version>.+)$
+  HELM_UNITTEST_VERSION: "1.3.0"
   # renovate: datasource=github-releases depName=yannh/kubeconform extractVersion=^v?(?<version>.+)$
-  KUBECONFORM_VERSION: "0.6.7"
+  KUBECONFORM_VERSION: "0.8.0"
   # renovate: datasource=github-releases depName=oras-project/oras extractVersion=^v?(?<version>.+)$
-  ORAS_VERSION: "1.3.6"
+  ORAS_VERSION: "1.5.0"
+
   KUBERNETES_API_VERSION: "1.31.0"
 
 jobs:
@@ -93,7 +94,10 @@ jobs:
           setup-tools: helm
           helm: '${{ env.HELM_VERSION }}'
       - name: Install Helm Unittest
-        run: helm plugin install --version ${{ env.HELM_UNITTEST_VERSION }} https://github.com/helm-unittest/helm-unittest.git
+        run: |
+          helm plugin install \
+            --keyring .github/keys/helm-unittest.asc \
+            oci://ghcr.io/helm-unittest/helm-unittest/unittest:${HELM_UNITTEST_VERSION}
       - name: Run tests
         run: |
           helm unittest ./charts/github-integrations
