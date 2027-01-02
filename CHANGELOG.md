@@ -6,5 +6,3 @@
 ### Bug Fixes
 
 * Workflows updated ([#601](https://github.com/dadrus/github-integrations/issues/601)) ([64491a9](https://github.com/dadrus/github-integrations/commit/64491a923df6f2568234b68f75b2eaaf03c9bced))
-
-## Changelog
