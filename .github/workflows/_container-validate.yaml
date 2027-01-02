@@ -1,0 +1,61 @@
+name: Validate Container Images
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        description: "lint or build"
+        required: true
+        type: string
+      version:
+        description: GitHub Integrations version embedded in the binary
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Lint Dockerfiles
+    if: inputs.task == 'lint' || inputs.task == 'build'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - &harden-runner
+        name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint Dockerfiles
+        uses: reviewdog/action-hadolint@c7549a1ff4975c860733a07f160dd4024284d651 # v1.60.0
+        with:
+          reporter: github-pr-review
+          reviewdog_flags: -fail-level=error
+
+  build:
+    name: Test Image Build
+    if: inputs.task == 'build'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - *harden-runner
+      - name: Validate build version
+        if: inputs.version == ''
+        run: |
+          echo "Missing GitHub Integrations version." >&2
+          exit 1
+      - *checkout
+      - name: Build container images
+        uses: ./.github/actions/container-build
+        with:
+          push: "false"
+          version: ${{ inputs.version }}

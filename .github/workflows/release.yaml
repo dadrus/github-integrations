@@ -94,14 +94,14 @@ jobs:
           gh -R "$GITHUB_REPOSITORY" release upload "$GITHUB_REF_NAME" "$provenance"
 
   release-container-image:
-    name: Container # Stable caller name for SLSA watch-jobs
+    name: Publish Container Images # Stable caller name for SLSA watch-jobs
     permissions:
       actions: read
       contents: read
       pull-requests: write
       packages: write
       id-token: write
-    uses: ./.github/workflows/_container.yaml
+    uses: ./.github/workflows/_container-publish.yaml
     with:
       task: release
       skip: '["lint"]'
@@ -112,14 +112,14 @@ jobs:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   release-helm-chart:
-    name: Helm Chart # Stable caller name for SLSA watch-jobs
+    name: Publish Helm Chart # Stable caller name for SLSA watch-jobs
     needs: [release-container-image, verify-container-images]
     permissions:
       actions: read
       contents: write
       packages: write
       id-token: write
-    uses: ./.github/workflows/_helm.yaml
+    uses: ./.github/workflows/_helm-publish.yaml
     with:
       task: release
       skip: '["lint", "test"]'
@@ -172,7 +172,7 @@ jobs:
       - *setup-cosign
       - name: Verify published container images
         env:
-          SIGNING_WORKFLOW: ${{ github.repository }}/.github/workflows/_container.yaml@${{ github.ref }}
+          SIGNING_WORKFLOW: ${{ github.repository }}/.github/workflows/_container-publish.yaml@${{ github.ref }}
           IMAGES: |-
             docker.io/${{ github.repository }}@${{ needs.release-container-image.outputs.dockerhub_image_digest }}
             ghcr.io/${{ github.repository }}@${{ needs.release-container-image.outputs.ghcr_image_digest }}
@@ -203,7 +203,7 @@ jobs:
       - *setup-cosign
       - name: Verify published OCI chart
         env:
-          SIGNING_WORKFLOW: ${{ github.repository }}/.github/workflows/_helm.yaml@${{ github.ref }}
+          SIGNING_WORKFLOW: ${{ github.repository }}/.github/workflows/_helm-publish.yaml@${{ github.ref }}
           CHART: ${{ needs.release-helm-chart.outputs.image_name }}@${{ needs.release-helm-chart.outputs.digest }}
         run: |
           set -euo pipefail
@@ -217,7 +217,7 @@ jobs:
             --require-signatures --level 3
 
   release-documentation:
-    name: Documentation
+    name: Publish Documentation
     needs:
       - verify-binaries
       - verify-container-images
@@ -226,7 +226,7 @@ jobs:
       - release-helm-chart
     permissions:
       contents: write
-    uses: ./.github/workflows/_documentation.yaml
+    uses: ./.github/workflows/_documentation-publish.yaml
     with:
       task: release
       skip: '["lint"]'

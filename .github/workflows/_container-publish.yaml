@@ -1,10 +1,10 @@
-name: Container
+name: Publish Container Images
 
 on:
   workflow_call:
     inputs:
       task:
-        description: "lint, build, publish, or release"
+        description: "publish or release"
         required: true
         type: string
       skip:
@@ -52,54 +52,19 @@ env:
 
 jobs:
   lint:
-    name: Lint Dockerfiles
-    if: inputs.task == 'lint' || (contains(fromJSON('["build","publish","release"]'), inputs.task) && !contains(fromJSON(inputs.skip), 'lint'))
-    runs-on: ubuntu-26.04
+    name: Validation
+    if: (inputs.task == 'publish' || inputs.task == 'release') && !contains(fromJSON(inputs.skip), 'lint')
     permissions:
       contents: read
       pull-requests: write
-    steps:
-      - &harden-runner
-        name: Harden Runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-      - &checkout
-        name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Lint Dockerfiles
-        uses: reviewdog/action-hadolint@c7549a1ff4975c860733a07f160dd4024284d651 # v1.60.0
-        with:
-          reporter: github-pr-review
-          reviewdog_flags: -fail-level=error
-
-  build:
-    name: Build Images
-    if: inputs.task == 'build'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    permissions:
-      contents: read
-    steps:
-      - *harden-runner
-      - name: Validate build version
-        if: inputs.version == ''
-        run: |
-          echo "Missing GitHub Integrations version." >&2
-          exit 1
-      - *checkout
-      - name: Build container images
-        uses: ./.github/actions/container-build
-        with:
-          push: "false"
-          version: ${{ inputs.version }}
+    uses: ./.github/workflows/_container-validate.yaml
+    with:
+      task: lint
 
   build-and-publish:
-    name: Build and Publish Images
+    name: Build and Publish Signed Images
     needs: lint
-    if: ${{ !cancelled() && !failure() && inputs.task != 'lint' && inputs.task != 'build' }}
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-26.04
     timeout-minutes: ${{ inputs.task == 'release' && 360 || 20 }}
     permissions:
@@ -111,7 +76,11 @@ jobs:
       dockerhub_image_digest: ${{ steps.images.outputs.dockerhub_image_digest }}
       ghcr_image_digest: ${{ steps.images.outputs.ghcr_image_digest }}
     steps:
-      - *harden-runner
+      - &harden-runner
+        name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Validate workflow identity
         if: github.repository != job.workflow_repository || github.sha != job.workflow_sha
         run: |
@@ -129,7 +98,10 @@ jobs:
         run: |
           : "${VERSION:?Missing GitHub Integrations version}"
           printf 'version=%s\n' "${VERSION#v}" >> "$GITHUB_OUTPUT"
-      - *checkout
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -188,7 +160,7 @@ jobs:
           readme-filepath: ./DockerHub-README.md
 
   attest:
-    name: Generate Provenance
+    name: Generate SLSA Provenance
     needs: build-and-publish
     if: ${{ !cancelled() && needs.build-and-publish.result == 'success' }}
     permissions:
@@ -198,7 +170,7 @@ jobs:
     uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
     with:
       # GitHub prefixes the build job with the stable caller job name.
-      watch-jobs: Container / Build and Publish Images
+      watch-jobs: Publish Container Images / Build and Publish Signed Images
       collect-artifacts: false
       subjects: ${{ needs.build-and-publish.outputs.dockerhub_image_digest }},${{ needs.build-and-publish.outputs.ghcr_image_digest }}
       artifact-name: container-provenance
@@ -207,7 +179,7 @@ jobs:
       verify: true
 
   publish-provenance:
-    name: Publish Provenance
+    name: Publish SLSA Provenance
     needs: [build-and-publish, attest]
     if: ${{ !cancelled() && needs.build-and-publish.result == 'success' && needs.attest.result == 'success' }}
     runs-on: ubuntu-26.04
