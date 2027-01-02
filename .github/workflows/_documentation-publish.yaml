@@ -28,46 +28,22 @@ on:
 permissions: {}
 
 jobs:
-  lint:
-    name: Lint OpenAPI Specification
-    if: (inputs.task == 'publish' || inputs.task == 'release') && !contains(fromJSON(inputs.skip), 'lint')
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - &harden-runner
-        name: Harden Runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Lint OpenAPI specification
-        uses: ./.github/actions/vacuum-lint
-        with:
-          specification: docs/openapi/specification.yaml
-          ruleset: vacuum-ruleset.yaml
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-
   build:
     name: Build
     permissions:
       contents: read
+      pull-requests: write
     uses: ./.github/workflows/_documentation-build.yaml
     with:
       task: ${{ inputs.task }}
+      skip: ${{ inputs.skip }}
       release_version: ${{ inputs.release_version }}
       image_tag: ${{ inputs.image_tag }}
       chart_version: ${{ inputs.chart_version }}
 
-  publish:
-    name: Deploy Site and Metadata
-    needs:
-      - lint
-      - build
+  deploy:
+    name: Deploy
+    needs: build
     if: ${{ !cancelled() && !failure() && needs.build.result == 'success' && (inputs.task == 'publish' || inputs.task == 'release') }}
     concurrency:
       group: gh-pages
@@ -80,7 +56,10 @@ jobs:
       DOCUMENTATION_SITE_URL: ${{ needs.build.outputs.documentation_url }}
       DOCUMENTATION_VERSION: ${{ needs.build.outputs.documentation_version }}
     steps:
-      - *harden-runner
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -16,7 +16,7 @@ permissions: {}
 
 jobs:
   lint:
-    name: Lint Dockerfiles
+    name: Lint
     if: inputs.task == 'lint' || inputs.task == 'build'
     runs-on: ubuntu-26.04
     permissions:
@@ -40,7 +40,7 @@ jobs:
           reviewdog_flags: -fail-level=error
 
   build:
-    name: Test Image Build
+    name: Build
     if: inputs.task == 'build'
     runs-on: ubuntu-26.04
     timeout-minutes: 20

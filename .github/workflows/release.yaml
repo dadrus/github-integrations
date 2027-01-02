@@ -15,7 +15,7 @@ env:
 permissions: {}
 
 jobs:
-  release-binaries:
+  build-and-publish-binaries:
     name: Build and Publish Binaries
     runs-on: ubuntu-26.04
     permissions:
@@ -53,9 +53,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  attest-binaries:
+  generate-binary-provenance:
     name: Generate Binary Provenance
-    needs: release-binaries
+    needs: build-and-publish-binaries
     permissions:
       actions: read
       contents: read
@@ -74,7 +74,7 @@ jobs:
 
   publish-binary-provenance:
     name: Publish Binary Provenance
-    needs: attest-binaries
+    needs: generate-binary-provenance
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -93,8 +93,8 @@ jobs:
           cp provenance.intoto.json "$provenance"
           gh -R "$GITHUB_REPOSITORY" release upload "$GITHUB_REF_NAME" "$provenance"
 
-  release-container-image:
-    name: Publish Container Images # Stable caller name for SLSA watch-jobs
+  publish-container-images:
+    name: Publish Container Images # Must match the publishing workflow SLSA watch-jobs
     permissions:
       actions: read
       contents: read
@@ -111,9 +111,9 @@ jobs:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  release-helm-chart:
-    name: Publish Helm Chart # Stable caller name for SLSA watch-jobs
-    needs: [release-container-image, verify-container-images]
+  publish-helm-chart:
+    name: Publish Helm Chart # Must match the publishing workflow SLSA watch-jobs
+    needs: [publish-container-images, verify-container-images]
     permissions:
       actions: read
       contents: write
@@ -123,7 +123,7 @@ jobs:
     with:
       task: release
       skip: '["lint", "test"]'
-      app_version: ${{ needs.release-container-image.outputs.image_version }}@${{ needs.release-container-image.outputs.ghcr_image_digest }}
+      app_version: ${{ needs.publish-container-images.outputs.image_version }}@${{ needs.publish-container-images.outputs.ghcr_image_digest }}
 
   verify-binaries:
     name: Verify Binaries
@@ -162,7 +162,7 @@ jobs:
 
   verify-container-images:
     name: Verify Container Images
-    needs: release-container-image
+    needs: publish-container-images
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -174,8 +174,8 @@ jobs:
         env:
           SIGNING_WORKFLOW: ${{ github.repository }}/.github/workflows/_container-publish.yaml@${{ github.ref }}
           IMAGES: |-
-            docker.io/${{ github.repository }}@${{ needs.release-container-image.outputs.dockerhub_image_digest }}
-            ghcr.io/${{ github.repository }}@${{ needs.release-container-image.outputs.ghcr_image_digest }}
+            docker.io/${{ github.repository }}@${{ needs.publish-container-images.outputs.dockerhub_image_digest }}
+            ghcr.io/${{ github.repository }}@${{ needs.publish-container-images.outputs.ghcr_image_digest }}
         run: |
           set -euo pipefail
           identity=(--certificate-identity "https://github.com/$SIGNING_WORKFLOW"
@@ -193,7 +193,7 @@ jobs:
 
   verify-helm-chart:
     name: Verify Helm Chart
-    needs: release-helm-chart
+    needs: publish-helm-chart
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -204,7 +204,7 @@ jobs:
       - name: Verify published OCI chart
         env:
           SIGNING_WORKFLOW: ${{ github.repository }}/.github/workflows/_helm-publish.yaml@${{ github.ref }}
-          CHART: ${{ needs.release-helm-chart.outputs.image_name }}@${{ needs.release-helm-chart.outputs.digest }}
+          CHART: ${{ needs.publish-helm-chart.outputs.image_name }}@${{ needs.publish-helm-chart.outputs.digest }}
         run: |
           set -euo pipefail
           cosign verify --certificate-identity "https://github.com/$SIGNING_WORKFLOW" \
@@ -216,20 +216,21 @@ jobs:
             --param "trusted_builders:[https://github.com/$GITHUB_WORKFLOW_REF]" \
             --require-signatures --level 3
 
-  release-documentation:
+  publish-documentation:
     name: Publish Documentation
     needs:
       - verify-binaries
       - verify-container-images
       - verify-helm-chart
-      - release-container-image
-      - release-helm-chart
+      - publish-container-images
+      - publish-helm-chart
     permissions:
       contents: write
+      pull-requests: write
     uses: ./.github/workflows/_documentation-publish.yaml
     with:
       task: release
       skip: '["lint"]'
       release_version: ${{ github.ref_name }}
-      image_tag: ${{ needs.release-container-image.outputs.image_version }}
-      chart_version: ${{ needs.release-helm-chart.outputs.chart_version }}
+      image_tag: ${{ needs.publish-container-images.outputs.image_version }}
+      chart_version: ${{ needs.publish-helm-chart.outputs.chart_version }}

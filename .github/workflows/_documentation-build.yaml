@@ -7,6 +7,11 @@ on:
         description: "build, publish, or release"
         required: true
         type: string
+      skip:
+        description: JSON array of prerequisite checks to skip
+        required: false
+        type: string
+        default: '[]'
       release_version:
         description: GitHub Integrations release version including the v prefix
         type: string
@@ -23,13 +28,13 @@ on:
     outputs:
       documentation_url:
         description: URL of the rendered documentation including its version
-        value: ${{ jobs.build.outputs.documentation_url }}
+        value: ${{ jobs.render.outputs.documentation_url }}
       documentation_version:
         description: Destination directory for the rendered documentation
-        value: ${{ jobs.build.outputs.documentation_version }}
+        value: ${{ jobs.render.outputs.documentation_version }}
       artifact_id:
         description: ID of the uploaded documentation artifact
-        value: ${{ jobs.build.outputs.artifact_id }}
+        value: ${{ jobs.render.outputs.artifact_id }}
 
 permissions: {}
 
@@ -53,8 +58,33 @@ env:
   DOCUMENTATION_VERSION: ${{ inputs.task == 'release' && inputs.release_version || 'dev' }}
 
 jobs:
-  build:
-    name: Render Site with Hugo
+  lint-openapi:
+    name: Lint OpenAPI
+    if: ${{ !contains(fromJSON(inputs.skip), 'lint') }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - &harden-runner
+        name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Lint OpenAPI specification
+        uses: ./.github/actions/vacuum-lint
+        with:
+          specification: docs/openapi/specification.yaml
+          ruleset: vacuum-ruleset.yaml
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+  render:
+    name: Render
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
@@ -64,10 +94,7 @@ jobs:
       documentation_version: ${{ steps.render.outputs.documentation_version }}
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
-      - name: Harden Runner
-        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
-        with:
-          egress-policy: audit
+      - *harden-runner
       - name: Validate task
         if: inputs.task != 'build' && inputs.task != 'publish' && inputs.task != 'release'
         run: |

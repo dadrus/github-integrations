@@ -20,7 +20,7 @@ permissions: {}
 
 jobs:
   analysis:
-    name: Scorecard analysis
+    name: Analysis
     runs-on: ubuntu-26.04
     permissions:
       contents: read

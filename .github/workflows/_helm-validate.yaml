@@ -23,7 +23,7 @@ env:
 
 jobs:
   lint:
-    name: Lint Chart and Validate Manifests
+    name: Lint
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -55,7 +55,7 @@ jobs:
           kubeconform -kubernetes-version ${{ env.KUBERNETES_API_VERSION }} chart-config.yaml
 
   test:
-    name: Run Unit Tests
+    name: Test
     runs-on: ubuntu-26.04
     permissions:
       contents: read

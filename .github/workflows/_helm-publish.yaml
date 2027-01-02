@@ -23,7 +23,7 @@ on:
     outputs:
       chart_version:
         description: Packaged Helm chart version
-        value: ${{ jobs.build.outputs.chart_version }}
+        value: ${{ jobs.package.outputs.chart_version }}
       digest:
         description: Manifest digest of the OCI chart
         value: ${{ jobs.publish.outputs.digest }}
@@ -43,7 +43,7 @@ env:
 
 jobs:
   validate:
-    name: Validation
+    name: Validate
     if: ${{ !(contains(fromJSON(inputs.skip), 'lint') && contains(fromJSON(inputs.skip), 'test')) }}
     permissions:
       contents: read
@@ -51,8 +51,8 @@ jobs:
     with:
       skip: ${{ inputs.skip }}
 
-  build:
-    name: Package Chart
+  package:
+    name: Package
     needs: validate
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-26.04
@@ -104,9 +104,9 @@ jobs:
           retention-days: 1
 
   publish:
-    name: Publish and Sign Chart
-    needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' && (inputs.task == 'publish' || inputs.task == 'release') }}
+    name: Publish
+    needs: package
+    if: ${{ !cancelled() && needs.package.result == 'success' && (inputs.task == 'publish' || inputs.task == 'release') }}
     concurrency:
       group: gh-pages
       queue: max
@@ -133,7 +133,7 @@ jobs:
       - name: Download Helm chart
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          artifact-ids: ${{ needs.package.outputs.artifact_id }}
           path: ./dist
       - name: Checkout Helm repository index
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -163,7 +163,7 @@ jobs:
       - name: Publish Chart to GHCR
         id: publish-ghcr
         env:
-          CHART_VERSION: ${{ needs.build.outputs.chart_version }}
+          CHART_VERSION: ${{ needs.package.outputs.chart_version }}
         run: |
           set -euo pipefail
           REPOSITORY="ghcr.io/$GITHUB_REPOSITORY/chart"
@@ -180,8 +180,8 @@ jobs:
           CHART: ${{ steps.publish-ghcr.outputs.image_name }}@${{ steps.publish-ghcr.outputs.digest }}
         run: cosign sign --yes "$CHART"
 
-  attest:
-    name: Generate SLSA Provenance
+  generate-provenance:
+    name: Generate Provenance
     needs: publish
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     permissions:
@@ -191,7 +191,7 @@ jobs:
     uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
     with:
       # GitHub prefixes the build job with the stable caller job name.
-      watch-jobs: Publish Helm Chart / Package Chart,Publish Helm Chart / Publish and Sign Chart
+      watch-jobs: ${{ format('{0} / Package,{0} / Publish', inputs.task == 'release' && 'Publish Helm Chart' || 'Publish Dev Helm Chart') }}
       collect-artifacts: false
       subjects: ${{ needs.publish.outputs.digest }}
       artifact-name: helm-provenance
@@ -200,9 +200,9 @@ jobs:
       verify: true
 
   publish-provenance:
-    name: Publish SLSA Provenance
-    needs: [publish, attest]
-    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.attest.result == 'success' }}
+    name: Publish Provenance
+    needs: [publish, generate-provenance]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.generate-provenance.result == 'success' }}
     runs-on: ubuntu-26.04
     permissions:
       contents: read
