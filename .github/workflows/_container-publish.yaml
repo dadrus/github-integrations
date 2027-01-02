@@ -170,7 +170,7 @@ jobs:
     uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
     with:
       # GitHub prefixes the build job with the stable caller job name.
-      watch-jobs: ${{ format('{0} / Build and Publish', inputs.task == 'release' && 'Publish Container Images' || 'Publish Dev Container Images') }}
+      watch-jobs: ${{ format('{0} / Build and Publish', inputs.task == 'release' && 'Container Images' || 'Dev Container Images') }}
       collect-artifacts: false
       subjects: ${{ needs.build-and-publish.outputs.dockerhub_image_digest }},${{ needs.build-and-publish.outputs.ghcr_image_digest }}
       artifact-name: container-provenance

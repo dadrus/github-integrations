@@ -134,8 +134,8 @@ jobs:
           reporter: github-pr-review
           fail_level: error
 
-  validate-helm-chart:
-    name: Validate Helm Chart
+  helm-chart:
+    name: Helm Chart
     needs:
       - detect-changes
     if: >
@@ -146,8 +146,8 @@ jobs:
       contents: read
     uses: ./.github/workflows/_helm-validate.yaml
 
-  publish-dev-helm-chart:
-    name: Publish Dev Helm Chart # Must match the publishing workflow SLSA watch-jobs
+  dev-helm-chart:
+    name: Dev Helm Chart # Must match the publishing workflow SLSA watch-jobs
     needs:
       - detect-changes
     if: >
@@ -238,8 +238,8 @@ jobs:
           path: ./build/*
           retention-days: 30
 
-  validate-container-images:
-    name: Validate Container Images
+  container-images:
+    name: Container Images
     permissions:
       contents: read
       pull-requests: write
@@ -255,8 +255,8 @@ jobs:
       task: build
       version: ${{ github.sha }}
 
-  publish-dev-container-images:
-    name: Publish Dev Container Images # Must match the publishing workflow SLSA watch-jobs
+  dev-container-images:
+    name: Dev Container Images # Must match the publishing workflow SLSA watch-jobs
     permissions:
       actions: read
       contents: read
@@ -280,8 +280,8 @@ jobs:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  validate-documentation:
-    name: Validate Documentation
+  documentation:
+    name: Documentation
     needs:
       - detect-changes
     if: >
@@ -296,8 +296,8 @@ jobs:
       task: build
       image_tag: dev
 
-  publish-dev-documentation:
-    name: Publish Dev Documentation
+  dev-documentation:
+    name: Dev Documentation
     needs:
       - detect-changes
     if: >

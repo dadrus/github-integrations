@@ -191,7 +191,7 @@ jobs:
     uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
     with:
       # GitHub prefixes the build job with the stable caller job name.
-      watch-jobs: ${{ format('{0} / Package,{0} / Publish', inputs.task == 'release' && 'Publish Helm Chart' || 'Publish Dev Helm Chart') }}
+      watch-jobs: ${{ format('{0} / Package,{0} / Publish', inputs.task == 'release' && 'Helm Chart' || 'Dev Helm Chart') }}
       collect-artifacts: false
       subjects: ${{ needs.publish.outputs.digest }}
       artifact-name: helm-provenance
