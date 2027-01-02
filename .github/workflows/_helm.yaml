@@ -31,6 +31,8 @@ on:
         description: OCI chart repository
         value: ${{ jobs.publish.outputs.image_name }}
 
+permissions: {}
+
 env:
   # renovate: datasource=github-releases depName=sigstore/cosign
   COSIGN_VERSION: "v3.1.7"

@@ -40,6 +40,8 @@ on:
         description: "Manifest digest of the GHCR image"
         value: ${{ jobs.build-and-publish.outputs.ghcr_image_digest }}
 
+permissions: {}
+
 env:
   # renovate: datasource=github-releases depName=sigstore/cosign
   COSIGN_VERSION: "v3.1.7"
