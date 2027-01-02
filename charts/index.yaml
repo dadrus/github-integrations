@@ -2,10 +2,10 @@ apiVersion: v1
 entries:
   github-integrations:
   - apiVersion: v2
-    appVersion: 0.61.0-alpha@sha256:b9e1d24ecf7dc80f6a9985809848dae4403814adb198238d24d970ddf337867b
-    created: "2027-01-02T10:14:17.18073602Z"
+    appVersion: 0.61.1-alpha@sha256:8874094ec79957d31060bfc71792d7632491f713b830107f507ff5c3e7cf9702
+    created: "2027-01-02T13:45:21.833111038Z"
     description: A small Job for testing Helm chart publication and image versioning
-    digest: 1cdd8f8759b2ece8e25b159fc530d5f6b69c5d8c5fd4878762d957f8ac7725c6
+    digest: 7bab974713a6f0cf5f50ade247bfcd72d208ffff5094b1bf74979017f244bb3c
     home: https://dadrus.github.io/github-integrations/
     kubeVersion: ^1.30.0
     maintainers:
@@ -362,4 +362,4 @@ entries:
     urls:
     - https://dadrus.github.io/github-integrations/charts/heimdall-0.1.0.tgz
     version: 0.1.0
-generated: "2027-01-02T10:27:33.710077241Z"
+generated: "2027-01-02T13:45:21.832661351Z"
