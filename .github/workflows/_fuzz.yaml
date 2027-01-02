@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  discover:
-    name: Discover Fuzz Targets
+  discover-targets:
+    name: Discover Targets
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -62,11 +62,11 @@ jobs:
             ')"
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
 
-  fuzz:
-    name: Fuzz Target (${{ matrix.package }}, ${{ matrix.target }})
+  run-target:
+    name: Run Target (${{ matrix.package }}, ${{ matrix.target }})
     runs-on: ubuntu-26.04
-    needs: discover
-    if: needs.discover.outputs.targets != '[]'
+    needs: discover-targets
+    if: needs.discover-targets.outputs.targets != '[]'
     timeout-minutes: 120
     permissions:
       contents: read
@@ -74,14 +74,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.discover.outputs.targets) }}
+        include: ${{ fromJSON(needs.discover-targets.outputs.targets) }}
     steps:
       - *harden-runner
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ needs.discover.outputs.sha }}
+          ref: ${{ needs.discover-targets.outputs.sha }}
       - *setup-go
       - &artifact-id
         name: Determine artifact ID
@@ -170,11 +170,11 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-  publish:
+  publish-results:
     name: Publish Results (${{ matrix.package }}, ${{ matrix.target }})
     runs-on: ubuntu-26.04
-    needs: [discover, fuzz]
-    if: ${{ !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.targets != '[]' }}
+    needs: [discover-targets, run-target]
+    if: ${{ !cancelled() && needs.discover-targets.result == 'success' && needs.discover-targets.outputs.targets != '[]' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -182,7 +182,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.discover.outputs.targets) }}
+        include: ${{ fromJSON(needs.discover-targets.outputs.targets) }}
     steps:
       - *harden-runner
       - *checkout
@@ -203,4 +203,4 @@ jobs:
           sarif_file: ${{ runner.temp }}/report/results.sarif
           category: go-fuzz/${{ matrix.package }}/${{ matrix.target }}
           ref: refs/heads/${{ inputs.branch }}
-          sha: ${{ needs.discover.outputs.sha }}
+          sha: ${{ needs.discover-targets.outputs.sha }}

@@ -9,7 +9,8 @@ on:
 permissions: {}
 
 jobs:
-  create-release:
+  manage-release:
+    name: Manage Release
     runs-on: ubuntu-26.04
     permissions:
       pull-requests: write
