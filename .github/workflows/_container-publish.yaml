@@ -16,8 +16,8 @@ on:
         description: GitHub Integrations version embedded in the binary
         required: false
         type: string
-      tag_prefix:
-        description: Optional prefix for the versioned image tag
+      tag:
+        description: Optional image tag overriding the default versioned tag
         required: false
         type: string
       alias:
@@ -135,7 +135,7 @@ jobs:
           push: "true"
           version: ${{ inputs.version }}
           image_version: ${{ steps.image-version.outputs.version }}
-          tag: ${{ inputs.tag_prefix }}${{ steps.image-version.outputs.version }}
+          tag: ${{ inputs.tag || steps.image-version.outputs.version }}
           alias: ${{ inputs.alias }}
       - name: Sign images and attest SBOM
         env:

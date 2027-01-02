@@ -3,7 +3,7 @@ templates:
   - templates/job.yaml
 chart:
   appVersion: dev
-  version: 0.13.0-dev-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  version: 0.13.0-dev
 tests:
   - it: uses the development tag without digest pinning
     asserts:
@@ -18,7 +18,7 @@ tests:
           value: dev
       - equal:
           path: metadata.labels["helm.sh/chart"]
-          value: github-integrations-0.13.0-dev-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          value: github-integrations-0.13.0-dev
   - it: allows users to select an alternative pull policy
     set:
       image.pullPolicy: Always
