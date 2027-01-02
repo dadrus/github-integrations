@@ -26,7 +26,7 @@ helm template test oci://ghcr.io/dadrus/github-integrations/chart/github-integra
 
 The chart version is maintained independently in `Chart.yaml`. The publishing workflow sets the version and application version when packaging:
 
-* Development: `<chart-version>-dev-<commit-SHA>` and `appVersion: dev`.
+* Development: `<chart-version>-dev` and `appVersion: dev`. This is a rolling chart version updated with each development chart publication.
 * Release: `<chart-version>` and `appVersion: <image-tag>@sha256:<image-digest>`.
 
 The complete application version appears in the container image reference. Only the tag is used in the Kubernetes application-version label. Signatures and provenance are published alongside the chart.

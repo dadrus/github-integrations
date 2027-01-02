@@ -163,7 +163,7 @@ jobs:
     with:
       task: publish
       app_version: dev
-      chart_version_suffix: -dev-${{ github.sha }}
+      chart_version_suffix: -dev
 
   test-code:
     name: Test Code
@@ -274,8 +274,7 @@ jobs:
     with:
       task: publish
       version: ${{ github.sha }}
-      tag_prefix: dev-
-      alias: dev
+      tag: dev
     secrets:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
