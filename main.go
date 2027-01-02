@@ -11,7 +11,7 @@ import (
 )
 
 func run(out io.Writer) error {
-	res, err := json.Marshal(map[string]any{"bar": "moo"})
+	res, err := json.Marshal(map[string]any{"bar": "foo"})
 	if err != nil {
 		return err
 	}
