@@ -21,7 +21,7 @@ env:
 permissions: {}
 
 jobs:
-  check-changes:
+  detect-changes:
     name: Detect Changes
     runs-on: ubuntu-26.04
     permissions:
@@ -65,17 +65,20 @@ jobs:
               - '.golangci.yaml'
             imageconfig:
               - 'docker/Dockerfile'
-              - '.github/workflows/_container.yaml'
+              - '.github/workflows/_container-publish.yaml'
+              - '.github/workflows/_container-validate.yaml'
               - '.github/actions/container-build/**'
             helmchart:
               - 'charts/**'
-              - '.github/workflows/_helm.yaml'
+              - '.github/workflows/_helm-publish.yaml'
+              - '.github/workflows/_helm-validate.yaml'
             docs:
               - 'docs/**'
               - 'scripts/generate-doc-versions.sh'
               - 'go.mod'
               - 'vacuum-ruleset.yaml'
-              - '.github/workflows/_documentation.yaml'
+              - '.github/workflows/_documentation-publish.yaml'
+              - '.github/workflows/_documentation-build.yaml'
               - '.github/actions/vacuum-lint/**'
             ci:
               - '.github/workflows/ci.yaml'
@@ -86,10 +89,10 @@ jobs:
     permissions:
       contents: read
     needs:
-      - check-changes
+      - detect-changes
     if: >
-      needs.check-changes.outputs.code_changed == 'true' || 
-      needs.check-changes.outputs.ci_config_changed == 'true'
+      needs.detect-changes.outputs.code_changed == 'true' ||
+      needs.detect-changes.outputs.ci_config_changed == 'true'
     steps:
       - *harden-runner
       - *checkout
@@ -104,18 +107,18 @@ jobs:
         run: go-licenses check --disallowed_types=forbidden,restricted,reciprocal,permissive,unknown .
 
   lint-code:
-    name: Lint Go Code
+    name: Lint Code
     runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: write
     timeout-minutes: 10
     needs:
-      - check-changes
+      - detect-changes
     if: >
-      needs.check-changes.outputs.code_changed == 'true' ||
-      needs.check-changes.outputs.lint_config_changed == 'true' ||
-      needs.check-changes.outputs.ci_config_changed == 'true'
+      needs.detect-changes.outputs.code_changed == 'true' ||
+      needs.detect-changes.outputs.lint_config_changed == 'true' ||
+      needs.detect-changes.outputs.ci_config_changed == 'true'
     steps:
       - *harden-runner
       - name: Checkout repository
@@ -132,35 +135,48 @@ jobs:
           fail_level: error
 
   helm-chart:
-    name: Helm Chart # Stable caller name for SLSA watch-jobs
+    name: Helm Chart
     needs:
-      - check-changes
+      - detect-changes
     if: >
-      needs.check-changes.outputs.helm_chart_changed == 'true' ||
-      needs.check-changes.outputs.ci_config_changed == 'true'
+      github.ref != 'refs/heads/main' &&
+      (needs.detect-changes.outputs.helm_chart_changed == 'true' ||
+       needs.detect-changes.outputs.ci_config_changed == 'true')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_helm-validate.yaml
+
+  dev-helm-chart:
+    name: Dev Helm Chart # Must match the publishing workflow SLSA watch-jobs
+    needs:
+      - detect-changes
+    if: >
+      github.ref == 'refs/heads/main' &&
+      (needs.detect-changes.outputs.helm_chart_changed == 'true' ||
+       needs.detect-changes.outputs.ci_config_changed == 'true')
     permissions:
       actions: read
       contents: write
       packages: write
       id-token: write
-    uses: ./.github/workflows/_helm.yaml
+    uses: ./.github/workflows/_helm-publish.yaml
     with:
-      task: ${{ github.ref == 'refs/heads/main' && 'publish' || 'test' }}
+      task: publish
       app_version: dev
       chart_version_suffix: -dev-${{ github.sha }}
 
-  test:
-    name: Test Go Code
+  test-code:
+    name: Test Code
     runs-on: ubuntu-26.04
     permissions:
       contents: read
     timeout-minutes: 20
     needs:
-      - check-changes
+      - detect-changes
     if: >
-      needs.check-changes.outputs.code_changed == 'true' || 
-      needs.check-changes.outputs.test_data_changed == 'true' ||
-      needs.check-changes.outputs.ci_config_changed == 'true'
+      needs.detect-changes.outputs.code_changed == 'true' ||
+      needs.detect-changes.outputs.test_data_changed == 'true' ||
+      needs.detect-changes.outputs.ci_config_changed == 'true'
     steps:
       - *harden-runner
       - *checkout
@@ -188,15 +204,15 @@ jobs:
           verbose: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  build-binaries:
-    name: Build Binaries (${{ matrix.goos }}, ${{ matrix.goarch }})
+  build-binary:
+    name: Build Binary (${{ matrix.goos }}/${{ matrix.goarch }})
     runs-on: ubuntu-26.04
     permissions:
       contents: read
     timeout-minutes: 20
     needs:
-      - test
-    if: needs.test.result == 'success'
+      - test-code
+    if: needs.test-code.result == 'success'
     strategy:
       matrix:
         # build and publish in parallel: linux/amd64, linux/arm64, windows/amd64, darwin/amd64, darwin/arm64
@@ -222,28 +238,25 @@ jobs:
           path: ./build/*
           retention-days: 30
 
-  build-dev-container-images:
-    name: Validate Container
+  container-images:
+    name: Container Images
     permissions:
-      actions: read
       contents: read
       pull-requests: write
-      packages: write
-      id-token: write
     needs:
-      - test
-      - check-changes
+      - test-code
+      - detect-changes
     if: >
       !cancelled() && !failure() &&
       github.ref != 'refs/heads/main' &&
-      (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.check-changes.outputs.image_config_changed == 'true'))
-    uses: ./.github/workflows/_container.yaml
+      (needs.test-code.result == 'success' || (needs.test-code.result == 'skipped' && needs.detect-changes.outputs.image_config_changed == 'true'))
+    uses: ./.github/workflows/_container-validate.yaml
     with:
       task: build
       version: ${{ github.sha }}
 
-  publish-dev-container-images:
-    name: Container # Stable caller name for SLSA watch-jobs
+  dev-container-images:
+    name: Dev Container Images # Must match the publishing workflow SLSA watch-jobs
     permissions:
       actions: read
       contents: read
@@ -251,13 +264,13 @@ jobs:
       packages: write
       id-token: write
     needs:
-      - test
-      - check-changes
+      - test-code
+      - detect-changes
     if: >
       !cancelled() && !failure() &&
       github.ref == 'refs/heads/main' &&
-      (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.check-changes.outputs.image_config_changed == 'true'))
-    uses: ./.github/workflows/_container.yaml
+      (needs.test-code.result == 'success' || (needs.test-code.result == 'skipped' && needs.detect-changes.outputs.image_config_changed == 'true'))
+    uses: ./.github/workflows/_container-publish.yaml
     with:
       task: publish
       version: ${{ github.sha }}
@@ -267,33 +280,34 @@ jobs:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  validate-documentation:
-    name: Validate Documentation
+  documentation:
+    name: Documentation
     needs:
-      - check-changes
+      - detect-changes
     if: >
       github.ref != 'refs/heads/main' &&
-      (needs.check-changes.outputs.docs_changed == 'true' ||
-       needs.check-changes.outputs.ci_config_changed == 'true')
+      (needs.detect-changes.outputs.docs_changed == 'true' ||
+       needs.detect-changes.outputs.ci_config_changed == 'true')
     permissions:
       contents: read
       pull-requests: write
-    uses: ./.github/workflows/_documentation.yaml
+    uses: ./.github/workflows/_documentation-build.yaml
     with:
       task: build
       image_tag: dev
 
-  publish-documentation:
-    name: Publish Documentation
+  dev-documentation:
+    name: Dev Documentation
     needs:
-      - check-changes
+      - detect-changes
     if: >
       github.ref == 'refs/heads/main' &&
-      (needs.check-changes.outputs.docs_changed == 'true' ||
-       needs.check-changes.outputs.ci_config_changed == 'true')
+      (needs.detect-changes.outputs.docs_changed == 'true' ||
+       needs.detect-changes.outputs.ci_config_changed == 'true')
     permissions:
       contents: write
-    uses: ./.github/workflows/_documentation.yaml
+      pull-requests: write
+    uses: ./.github/workflows/_documentation-publish.yaml
     with:
       task: publish
       image_tag: dev
