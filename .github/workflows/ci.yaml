@@ -70,6 +70,7 @@ jobs:
               - '.github/actions/container-build/**'
             helmchart:
               - 'charts/**'
+              - '.github/keys/helm-unittest.asc'
               - '.github/workflows/_helm-publish.yaml'
               - '.github/workflows/_helm-validate.yaml'
             docs:
